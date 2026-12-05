@@ -42,6 +42,13 @@
       badge: "SOUL SLASH",
       keywords: "toggle ambient audio music play pause soul",
       run: () => document.dispatchEvent(new CustomEvent("noc:toggle-ambient-audio"))
+    },
+    {
+      id: "cmd-support-kofi",
+      title: "> Support on Ko-fi",
+      badge: "TIP JAR",
+      keywords: "support kofi ko-fi donate tip coffee lab",
+      run: () => document.dispatchEvent(new CustomEvent("noc:open-kofi"))
     }
   ];
 
@@ -315,6 +322,100 @@
     document.addEventListener("noc:open-command-palette", (event) => {
       event.preventDefault();
       openDialog();
+    });
+  }
+
+  if (!window.__nocKofiModalRegistered) {
+    window.__nocKofiModalRegistered = true;
+    let kofiLastTrigger = null;
+
+    const getKofiDialog = () => {
+      const dialog = document.querySelector("[data-kofi-dialog]");
+      return dialog instanceof HTMLDialogElement ? dialog : null;
+    };
+
+    const openKofiModal = (trigger = null) => {
+      const dialog = getKofiDialog();
+      if (!dialog) return;
+
+      kofiLastTrigger = trigger instanceof HTMLElement ? trigger : null;
+      const slot = dialog.querySelector("[data-kofi-slot]");
+      const loading = dialog.querySelector("[data-kofi-loading]");
+      const embedUrl = dialog.dataset.kofiEmbedUrl;
+
+      if (slot instanceof HTMLElement && embedUrl && !slot.querySelector("iframe")) {
+        if (loading instanceof HTMLElement) loading.hidden = false;
+        const iframe = document.createElement("iframe");
+        iframe.src = embedUrl;
+        iframe.title = "Support NOC Thoughts on Ko-fi";
+        iframe.className = "af-kofi-modal__iframe";
+        iframe.loading = "eager";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.addEventListener(
+          "load",
+          () => {
+            if (loading instanceof HTMLElement) loading.hidden = true;
+          },
+          { once: true }
+        );
+        slot.appendChild(iframe);
+      }
+
+      if (!dialog.open) {
+        dialog.addEventListener(
+          "close",
+          () => {
+            if (kofiLastTrigger && document.contains(kofiLastTrigger)) {
+              kofiLastTrigger.focus();
+            }
+            kofiLastTrigger = null;
+          },
+          { once: true }
+        );
+        dialog.showModal();
+      }
+      const closeBtn = dialog.querySelector("[data-kofi-close]");
+      if (closeBtn instanceof HTMLElement) closeBtn.focus();
+    };
+
+    const closeKofiModal = () => {
+      const dialog = getKofiDialog();
+      if (dialog?.open) dialog.close();
+    };
+
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+
+      const trigger = target.closest("[data-kofi-trigger]");
+      if (trigger instanceof HTMLElement) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+          return;
+        }
+        event.preventDefault();
+        openKofiModal(trigger);
+        return;
+      }
+
+      if (target.closest("[data-kofi-close]")) {
+        closeKofiModal();
+        return;
+      }
+
+      const dialog = getKofiDialog();
+      if (dialog?.open && event.target === dialog) {
+        closeKofiModal();
+      }
+    });
+
+    document.addEventListener("noc:open-kofi", () => {
+      openKofiModal(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    });
+
+    document.addEventListener("astro:before-swap", () => {
+      const dialog = getKofiDialog();
+      if (dialog?.open) dialog.close();
+      kofiLastTrigger = null;
     });
   }
 })();

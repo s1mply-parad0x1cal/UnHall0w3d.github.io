@@ -11,6 +11,7 @@ import "@fontsource/space-grotesk/700.css";
 import { ClientRouter } from "astro:transitions";
 import AmbientPlayer from "../components/AmbientPlayer.astro";
 import CommandPalette from "../components/CommandPalette.astro";
+import KofiModal from "../components/KofiModal.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { site } from "../config/site";
@@ -82,7 +83,7 @@ const socialImageType = (() => {
 <html lang="en-US" data-theme="aftertone">
   <head>
     <meta charset="utf-8" />
-    {downloadPage && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'" />}
+    {downloadPage && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://ko-fi.com; object-src 'none'; base-uri 'none'; form-action 'none'" />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0E1013" />
     <link rel="stylesheet" href="/assets/site-header.css" />
@@ -128,6 +129,7 @@ const socialImageType = (() => {
     </main>
 
     <CommandPalette />
+    <KofiModal />
     <AmbientPlayer />
     <SiteFooter />
     <script is:inline type="module" src="/assets/command-palette.js"></script>

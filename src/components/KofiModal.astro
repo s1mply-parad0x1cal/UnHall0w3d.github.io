@@ -1,0 +1,203 @@
+---
+import { site } from "../config/site";
+
+const embedUrl = `${site.social.kofi}/?hidefeed=true&widget=true&embed=true`;
+---
+
+<dialog
+  class="af-kofi-modal"
+  id="af-kofi-modal"
+  data-kofi-dialog
+  data-kofi-embed-url={embedUrl}
+  data-pagefind-ignore
+  aria-labelledby="af-kofi-modal-title"
+>
+  <div class="af-kofi-modal__panel">
+    <div class="af-kofi-modal__header">
+      <div class="af-kofi-modal__heading">
+        <svg class="af-kofi-modal__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+          <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+          <line x1="6" y1="2" x2="6" y2="4" />
+          <line x1="10" y1="2" x2="10" y2="4" />
+          <line x1="14" y1="2" x2="14" y2="4" />
+        </svg>
+        <span id="af-kofi-modal-title">SUPPORT // KO-FI TIP JAR</span>
+      </div>
+      <div class="af-kofi-modal__controls">
+        <a
+          class="af-kofi-modal__ext"
+          href={site.social.kofi}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open on Ko-fi ↗
+        </a>
+        <button type="button" class="af-kofi-modal__esc" data-kofi-close aria-label="Close Ko-fi support dialog">
+          ESC
+        </button>
+      </div>
+    </div>
+
+    <div class="af-kofi-modal__body">
+      <p class="af-kofi-modal__loading" data-kofi-loading role="status" aria-live="polite">
+        CONNECTING TO KO-FI.COM…
+      </p>
+      <div class="af-kofi-modal__frame-slot" data-kofi-slot></div>
+    </div>
+
+    <div class="af-kofi-modal__footer">
+      <span>Processed directly by Ko-fi · Dormant until opened</span>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  .af-kofi-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 92;
+    width: min(28rem, calc(100vw - 1.5rem));
+    max-height: min(46rem, calc(100dvh - 2rem));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  .af-kofi-modal:not([open]) {
+    display: none;
+  }
+
+  .af-kofi-modal::backdrop {
+    background: rgba(8, 10, 14, 0.7);
+    backdrop-filter: blur(4px);
+  }
+
+  .af-kofi-modal__panel {
+    display: flex;
+    flex-direction: column;
+    max-height: min(46rem, calc(100dvh - 2rem));
+  }
+
+  .af-kofi-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface-elevated);
+  }
+
+  .af-kofi-modal__heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-primary);
+  }
+
+  .af-kofi-modal__icon {
+    flex-shrink: 0;
+    color: var(--accent-signal-ink);
+  }
+
+  .af-kofi-modal__controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .af-kofi-modal__ext {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent-signal-ink);
+    text-decoration: none;
+  }
+
+  .af-kofi-modal__ext:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .af-kofi-modal__esc {
+    padding: 0.24rem 0.5rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  .af-kofi-modal__esc:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .af-kofi-modal__body {
+    position: relative;
+    flex: 1;
+    min-height: 28rem;
+    background: #f9f9f9;
+  }
+
+  .af-kofi-modal__loading {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    pointer-events: none;
+  }
+
+  .af-kofi-modal__frame-slot {
+    width: 100%;
+    height: 100%;
+  }
+
+  .af-kofi-modal__iframe {
+    display: block;
+    width: 100%;
+    height: min(38rem, calc(100dvh - 9.5rem));
+    min-height: 28rem;
+    border: 0;
+    background: #f9f9f9;
+  }
+
+  .af-kofi-modal__footer {
+    padding: 0.55rem 0.9rem;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-surface-elevated);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 30rem) {
+    .af-kofi-modal__heading span {
+      font-size: 0.66rem;
+    }
+
+    .af-kofi-modal__ext {
+      font-size: 0.66rem;
+    }
+  }
+</style>

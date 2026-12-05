@@ -7,7 +7,7 @@ permalink: /privacypolicy.html
 
 NOC Thoughts (<https://nocthoughts.com>) is a static engineering publication maintained by Kenneth Perry. This policy describes what data is—and is not—collected when you read articles, download field tools, or run browser experiments on this site.
 
-*Last updated: November 30, 2026.*
+*Last updated: December 5, 2026.*
 
 ## No Advertising or Analytics Trackers
 
@@ -32,7 +32,8 @@ You can clear these entries at any time through your browser's site-data setting
 ## Opt-In Media & Outbound Links
 
 - **Ambient Audio Player (YouTube IFrame API)**: The persistent ambient player stays dormant on page load and makes **no** requests to YouTube until you explicitly press Play. Starting playback loads the embedded audio stream from `https://www.youtube.com`, which is governed by Google's privacy policy.
-- **External Links & Voluntary Support**: Articles, footer navigation, and the Operator profile link to external sites not operated by NOC Thoughts—including [GitHub](https://github.com/s1mply-parad0x1cal), [LinkedIn](https://www.linkedin.com/in/kperryuc), Credly badge verification pages, and voluntary reader support via [Ko-fi](https://ko-fi.com/nocthoughts). If you follow an external link or choose to support the blog on Ko-fi, any information you provide on that external service is governed by its own privacy policy and terms.
+- **Voluntary Reader Support (Opt-In Ko-fi Tip Drawer & Links)**: No Ko-fi scripts or widgets load on page load. Clicking a "Support on Ko-fi" button (or invoking it from `⌘K`) opens an opt-in drawer that loads Ko-fi's embedded tip widget directly from `https://ko-fi.com`, or you can follow the direct [Ko-fi](https://ko-fi.com/nocthoughts) link in the footer or support card. Any interaction with Ko-fi is governed by Ko-fi's own privacy policy and terms.
+- **Other External Links**: Articles, footer navigation, and the Operator profile link to external sites not operated by NOC Thoughts—including [GitHub](https://github.com/s1mply-parad0x1cal), [LinkedIn](https://www.linkedin.com/in/kperryuc), and Credly badge verification pages—which are governed by their respective privacy policies.
 
 ## Changes to This Policy
 

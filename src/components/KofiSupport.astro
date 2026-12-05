@@ -1,0 +1,147 @@
+---
+import { site } from "../config/site";
+
+interface Props {
+  context?: "article" | "tools" | "about";
+}
+
+const { context = "article" } = Astro.props;
+
+const copyByContext: Record<"article" | "tools" | "about", string> = {
+  article:
+    "Ad-free, tracker-free field notes. If this walkthrough saved you time on shift, you can toss a coffee in the lab jar.",
+  tools:
+    "Every script, SQL pack, and SHA-256 verified archive stays free of ads and paywalls. If a tool saved you a maintenance window, you can support the lab.",
+  about:
+    "NOC Thoughts stays free of ads, tracking scripts, and paywalls. If the field notes or tools helped on shift, you can support the lab directly."
+};
+---
+
+<aside class="af-kofi-card" data-pagefind-ignore aria-label="Support NOC Thoughts on Ko-fi">
+  <div class="af-kofi-card__copy">
+    <p class="af-kofi-card__eyebrow">READER SUPPORT // AD-FREE LAB</p>
+    <p class="af-kofi-card__text">{copyByContext[context]}</p>
+  </div>
+
+  <div class="af-kofi-card__actions">
+    <a
+      class="af-kofi-btn"
+      href={site.social.kofi}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-kofi-trigger
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+        <line x1="6" y1="2" x2="6" y2="4" />
+        <line x1="10" y1="2" x2="10" y2="4" />
+        <line x1="14" y1="2" x2="14" y2="4" />
+      </svg>
+      <span>Support on Ko-fi</span>
+    </a>
+    <a
+      class="af-kofi-direct"
+      href={site.social.kofi}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      ko-fi.com/nocthoughts ↗
+    </a>
+  </div>
+</aside>
+
+<style is:global>
+  .af-kofi-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.25rem;
+    margin-top: 1.25rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+
+  .af-kofi-card__copy {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+
+  .af-kofi-card__eyebrow {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--accent-verified-ink);
+  }
+
+  .af-kofi-card__text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .af-kofi-card__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .af-kofi-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.56rem 0.95rem;
+    border: 1px solid var(--accent-signal);
+    border-radius: var(--radius-sm);
+    background: var(--accent-signal);
+    color: var(--text-on-signal);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    transition: filter 120ms ease, transform 120ms ease;
+  }
+
+  .af-kofi-btn:hover {
+    filter: brightness(1.06);
+    text-decoration: none;
+  }
+
+  .af-kofi-btn:focus-visible {
+    outline: 2px solid var(--accent-signal-ink);
+    outline-offset: 2px;
+  }
+
+  .af-kofi-direct {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .af-kofi-direct:hover {
+    color: var(--accent-signal-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  @media (max-width: 40rem) {
+    .af-kofi-card__actions {
+      width: 100%;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>

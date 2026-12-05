@@ -10,6 +10,7 @@ import "@fontsource/space-grotesk/700.css";
 import { ClientRouter } from "astro:transitions";
 import AmbientPlayer from "../components/AmbientPlayer.astro";
 import CommandPalette from "../components/CommandPalette.astro";
+import KofiModal from "../components/KofiModal.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { site } from "../config/site";
@@ -220,6 +221,7 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
     </div>
 
     <CommandPalette />
+    <KofiModal />
     <AmbientPlayer />
     <SiteFooter />
     <script is:inline type="module" src="/assets/command-palette.js"></script>
