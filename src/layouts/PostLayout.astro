@@ -1,6 +1,7 @@
 ---
 import type { MarkdownHeading } from "astro";
 import Badge from "../components/Badge.astro";
+import KofiSupport from "../components/KofiSupport.astro";
 import ValidationScope from "../components/ValidationScope.astro";
 import { authorSchema, site } from "../config/site";
 import { pillarTitle, tagLabel } from "../config/taxonomy";
@@ -172,10 +173,7 @@ const jsonLd = {
             </div>
           </div>
         )}
-        <p class="af-article__support">
-          Ad-free &amp; tracker-free field notes · If this saved you time on shift,{" "}
-          <a href={site.social.kofi} rel="noopener noreferrer">fuel the lab on Ko-fi ↗</a>
-        </p>
+        <KofiSupport context="article" />
       </footer>
 
       {related.length > 0 && (

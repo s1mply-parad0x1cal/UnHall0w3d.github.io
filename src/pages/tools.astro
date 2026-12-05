@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import KofiSupport from "../components/KofiSupport.astro";
 import SpecCard from "../components/SpecCard.astro";
 import { toolGroups, tools } from "../config/tools";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -172,6 +173,8 @@ const entries = tools.map((tool) => {
       </div>
     </section>
   ))}
+
+  <KofiSupport context="tools" />
 
   <p class="af-tools-note">
     Looking for an earlier utility? Browse the <a href="/posts.html">Signal Archive</a> for legacy scripts and field notes.
