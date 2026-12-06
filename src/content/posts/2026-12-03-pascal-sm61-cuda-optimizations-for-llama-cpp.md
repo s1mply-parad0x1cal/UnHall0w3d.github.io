@@ -114,16 +114,20 @@ Before switching `llama-swap.yaml` over, I verified both spill cleanliness and n
 
 ## Trying It Yourself
 
-The standalone repository at [s1mply-parad0x1cal/llama-cpp-sm61-optimizations](https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations) includes the three patch files (`patches/0001..0003`), the full technical dossier (`docs/TECHNICAL_DOSSIER.md`), the Phase 4 and Iteration 4 benchmark datasets, a read-only fail-closed A/B harness (`scripts/bench_ab.sh` + `scripts/parse_results.py`), a spill-checking helper (`scripts/dump_telemetry.sh`), and an `AGENT_ADOPT_PROMPT.md` if you prefer letting a coding agent inspect your tree and build in an isolated worktree before asking to cut over.
+The results above are historical: they were measured on **v1 (`6d7db93`)**, not the stack now on the patch repository’s default branch. For a new installation, use the [v2 patches](https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations/tree/main/patches) and their [v2 benchmark report](https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations/blob/main/benchmarks/v2_regression_rectification.md).
 
-For a manual worktree build and verification pass:
+To reproduce this article, use the [archived v1 patches and harness](https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations/tree/0d8b0c193e2b720a94d5a656b5d6482393cd2fd2) from the same pinned checkout. The commands below assume local clones of both repositories and a baseline build on `ee46715` using the same CMake options as the patched build.
 
 ```bash
-# 1. Create an isolated worktree on upstream llama.cpp ee46715 and apply patches
+# 1. Pin the patch repo and harness to the historical v1 snapshot
+git -C /path/to/llama-cpp-sm61-optimizations worktree add --detach /path/to/sm61-v1 0d8b0c193e2b720a94d5a656b5d6482393cd2fd2
+cd /path/to/sm61-v1
+
+# Create an isolated worktree at upstream llama.cpp ee46715 and apply v1 patches
 git -C /path/to/llama.cpp worktree add -b sm61-opt /path/to/worktree ee46715
-git -C /path/to/worktree am -3 /path/to/llama-cpp-sm61-optimizations/patches/0001-*.patch \
-                              /path/to/llama-cpp-sm61-optimizations/patches/0002-*.patch \
-                              /path/to/llama-cpp-sm61-optimizations/patches/0003-*.patch
+git -C /path/to/worktree am -3 /path/to/sm61-v1/patches/0001-*.patch \
+                              /path/to/sm61-v1/patches/0002-*.patch \
+                              /path/to/sm61-v1/patches/0003-*.patch
 
 # 2. Build Release for sm_61 with MMQ forced (add -DGGML_VULKAN=ON if co-serving AMD)
 cmake -S /path/to/worktree -B /path/to/worktree/build-sm61 -G Ninja \
@@ -136,11 +140,13 @@ cmake --build /path/to/worktree/build-sm61 --target llama-bench llama-server lla
 ./scripts/dump_telemetry.sh /path/to/worktree/build-sm61/bin/libggml-cuda.so res_usage.txt
 CUDA_VISIBLE_DEVICES=0 /path/to/worktree/build-sm61/bin/test-backend-ops test -b CUDA0 -o FLASH_ATTN_EXT,SWIGLU,GEGLU,MUL_MAT
 
-# 4. Run matched A/B benchmarks against your baseline build
-./scripts/bench_ab.sh /path/to/baseline-build baseline "/path/to/your-model.gguf" quick
-./scripts/bench_ab.sh /path/to/worktree/build-sm61 sm61 "/path/to/your-model.gguf" quick
-./scripts/parse_results.py baseline sm61
+# 4. Run the full matrix on both builds for the two-token, 16K row
+./scripts/bench_ab.sh /path/to/baseline-build baseline "/path/to/your-model.gguf" full
+./scripts/bench_ab.sh /path/to/worktree/build-sm61 sm61 "/path/to/your-model.gguf" full
+python3 scripts/parse_results.py baseline sm61
 ```
+
+Use the Q8 KV `pp=2`, `d=16384` row for the headline comparison. `quick` is a smoke test: it does not include two-token verification at 16K.
 
 By default, `scripts/bench_ab.sh` is read-only and fail-closed: if `LLAMA_SWAP_URL` is set, it queries `GET /running` and aborts if the router is unreachable or any model is active unless you explicitly pass `ALLOW_SWAP_UNLOAD=1`.
 
