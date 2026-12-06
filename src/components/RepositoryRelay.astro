@@ -145,7 +145,15 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
           </dl>
 
           <div class="af-relay__footer">
-            <a class="af-relay__action" href={href}>
+            <a
+              class="af-relay__action"
+              href={href}
+              aria-label={
+                isPublic
+                  ? `Open ${repo.displayName} repository on GitHub`
+                  : `Read ${repo.displayName} architecture write-up`
+              }
+            >
               {isPublic ? "OPEN REPOSITORY ↗" : "READ ARCHITECTURE →"}
             </a>
           </div>
