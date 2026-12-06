@@ -65,7 +65,7 @@ const embedUrl = `${site.social.kofi}/?hidefeed=true&widget=true&embed=true`;
     border-radius: var(--radius-md);
     background: var(--bg-surface);
     color: var(--text-primary);
-    overflow: hidden;
+    overflow: auto;
   }
 
   .af-kofi-modal:not([open]) {
@@ -149,7 +149,7 @@ const embedUrl = `${site.social.kofi}/?hidefeed=true&widget=true&embed=true`;
   .af-kofi-modal__body {
     position: relative;
     flex: 1;
-    min-height: 28rem;
+    min-height: 0;
     background: #f9f9f9;
   }
 
@@ -167,6 +167,10 @@ const embedUrl = `${site.social.kofi}/?hidefeed=true&widget=true&embed=true`;
     pointer-events: none;
   }
 
+  .af-kofi-modal__loading[hidden] {
+    display: none;
+  }
+
   .af-kofi-modal__frame-slot {
     width: 100%;
     height: 100%;
@@ -176,7 +180,7 @@ const embedUrl = `${site.social.kofi}/?hidefeed=true&widget=true&embed=true`;
     display: block;
     width: 100%;
     height: min(38rem, calc(100dvh - 9.5rem));
-    min-height: 28rem;
+    min-height: 0;
     border: 0;
     background: #f9f9f9;
   }

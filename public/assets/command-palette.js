@@ -48,7 +48,13 @@
       title: "> Support on Ko-fi",
       badge: "TIP JAR",
       keywords: "support kofi ko-fi donate tip coffee lab",
-      run: () => document.dispatchEvent(new CustomEvent("noc:open-kofi"))
+      run: () => {
+        const trigger = lastTrigger;
+        // Let the palette close before opening the next modal.
+        queueMicrotask(() => {
+          document.dispatchEvent(new CustomEvent("noc:open-kofi", { detail: { trigger } }));
+        });
+      }
     }
   ];
 
@@ -408,8 +414,9 @@
       }
     });
 
-    document.addEventListener("noc:open-kofi", () => {
-      openKofiModal(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    document.addEventListener("noc:open-kofi", (event) => {
+      const trigger = event.detail?.trigger;
+      openKofiModal(trigger instanceof HTMLElement ? trigger : document.activeElement);
     });
 
     document.addEventListener("astro:before-swap", () => {
