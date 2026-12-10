@@ -82,11 +82,12 @@ for (const file of distFiles.filter((f) => f.endsWith(".html"))) {
 }
 
 if (
+  !indexHtml.includes("https://github.com/s1mply-parad0x1cal/paradox-engine") ||
   !indexHtml.includes("https://github.com/s1mply-parad0x1cal/llama-cpp-navi21-optimizations") ||
   !indexHtml.includes("https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations") ||
   indexHtml.includes("STATUS // PRIVATE")
 ) {
-  failures.push("Homepage RepositoryRelay should list public gfx1030/sm61 repos and hide STATUS // PRIVATE cards");
+  failures.push("Homepage RepositoryRelay should list public paradox-engine/gfx1030/sm61 repos and hide STATUS // PRIVATE cards");
 }
 
 // 4. Verify SHA-256 copy buttons on /tools.html match built ZIP bytes

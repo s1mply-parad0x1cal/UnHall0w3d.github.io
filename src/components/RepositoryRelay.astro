@@ -18,6 +18,17 @@ type RepositorySpec = {
 const owner = "s1mply-parad0x1cal";
 const repositories: RepositorySpec[] = [
   {
+    name: "paradox-engine",
+    displayName: "Paradox Engine",
+    classification: "INFERENCE ENGINE",
+    description: "Single-allocation static-arena CUDA/ROCm runtime (.pdx v2 + adaptive .pdxe): 148.9 tok/s and 1.34 J/tok on 64K Qwen4-35B-A3B inside 16 GiB VRAM.",
+    language: "CUDA / HIP",
+    branch: "main",
+    head: "48a57492",
+    pushedAt: "2026-12-10",
+    visibility: "PUBLIC"
+  },
+  {
     name: "llama-cpp-navi21-optimizations",
     displayName: "Navi 21 gfx1030 llama.cpp",
     classification: "ROCM / HIP KERNELS",
