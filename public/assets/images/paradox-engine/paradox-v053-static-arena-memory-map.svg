@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 670" width="1200" height="670" role="img" aria-labelledby="t d">
+  <title id="t">Paradox Engine v0.5.3 Single-Arena .pdx v2 and .pdxe Memory Map</title>
+  <desc id="d">Architectural schematic of the 13.68 GB single-allocation static VRAM arena inside a 16 GiB RX 6900 XT, async 2 MiB pinned DMA Layer-0 overlap, and the three .pdxe Engram residency modes.</desc>
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#262B35" stroke-width="2" />
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1200" height="670" fill="#0E1013" />
+  <rect x="0.5" y="0.5" width="1199" height="669" fill="none" stroke="#262B35" stroke-width="1" />
+  <rect x="1" y="1" width="1198" height="74" fill="#15181D" />
+  <line x1="1" y1="75" x2="1199" y2="75" stroke="#262B35" stroke-width="1" />
+  <circle cx="32" cy="24" r="4" fill="#38C6B8" />
+  <text x="44" y="28" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="500" letter-spacing="0.08em">ARCHITECTURE // SINGLE-ALLOCATION STATIC ARENA · alloc=1, free=1 · 0 B GTT SPILL</text>
+  <text x="28" y="57" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" letter-spacing="-0.02em">.pdx v2 Static VRAM Arena &amp; Adaptive .pdxe Residency</text>
+  <rect x="1028" y="22" width="144" height="28" rx="14" fill="rgba(56, 198, 184, 0.14)" stroke="#38C6B8" stroke-width="1" />
+  <text x="1100" y="40" text-anchor="middle" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.06em">ZERO GTT SPILL</text>
+  <rect x="28" y="96" width="1144" height="236" rx="8" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <text x="48" y="124" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700">RX 6900 XT VRAM (16.00 GiB Total)</text>
+  <text x="1152" y="124" text-anchor="end" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" font-weight="600">STATIC ARENA: 13.68 GB (12.74 GiB) · 0 B POST-INIT ALLOC</text>
+  <rect x="48.0" y="140" width="98.0" height="62" rx="4" fill="#E5A448" stroke="#0E1013" stroke-width="1.5" />
+  <text x="97.0" y="167" text-anchor="middle" fill="#0E1013" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="700">SPINE + HEAD</text>
+  <text x="97.0" y="185" text-anchor="middle" fill="#0E1013" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" opacity="0.9">Q8_0 HC / Norms</text>
+  <rect x="148.1" y="140" width="653.5" height="62" rx="4" fill="#38C6B8" stroke="#0E1013" stroke-width="1.5" />
+  <text x="474.8" y="167" text-anchor="middle" fill="#0E1013" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="700">TRELLIS_TRUNK + EXPERT_BANK (41x256 = 10,496 Routed Experts + 1L MTP)</text>
+  <text x="474.8" y="185" text-anchor="middle" fill="#0E1013" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" opacity="0.9">2.65 bpw Viterbi sweet spot · 4,096 B page-aligned</text>
+  <rect x="803.5" y="140" width="98.0" height="62" rx="4" fill="#60A5FA" stroke="#0E1013" stroke-width="1.5" />
+  <text x="852.6" y="167" text-anchor="middle" fill="#0E1013" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="700">HYBRID_STATE</text>
+  <text x="852.6" y="185" text-anchor="middle" fill="#0E1013" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" opacity="0.9">64K GDN + QSA</text>
+  <rect x="903.6" y="140" width="21.5" height="62" rx="4" fill="#5B6575" stroke="#0E1013" stroke-width="1.5" />
+  <text x="914.3" y="176" text-anchor="middle" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10" font-weight="700">SCR</text>
+  <rect x="927.1" y="140" width="222.9" height="62" rx="4" fill="url(#hatch)" stroke="#0E1013" stroke-width="1.5" />
+  <text x="1038.5" y="167" text-anchor="middle" fill="#A8B0BC" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="700">FREE HEADROOM</text>
+  <text x="1038.5" y="185" text-anchor="middle" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" opacity="0.9">~3.26 GiB untouched</text>
+  <rect x="48" y="220" width="266" height="92" rx="6" fill="#1C2028" stroke="#262B35" stroke-width="1" />
+  <circle cx="64" cy="242" r="4.5" fill="#E5A448" />
+  <text x="76" y="246" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">SPINE &amp; BANDED_HEAD</text>
+  <text x="62" y="272" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">High-precision Q8_0 HyperConnections,</text>
+  <text x="62" y="291" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">routers, norms, and output head</text>
+  <rect x="327" y="220" width="266" height="92" rx="6" fill="#1C2028" stroke="#262B35" stroke-width="1" />
+  <circle cx="343" cy="242" r="4.5" fill="#38C6B8" />
+  <text x="355" y="246" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">EXPERT_BANK (2.65 bpw)</text>
+  <text x="341" y="272" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">All 10,496 routed experts resident in</text>
+  <text x="341" y="291" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">VRAM; zero CPU MoE split</text>
+  <rect x="606" y="220" width="266" height="92" rx="6" fill="#1C2028" stroke="#262B35" stroke-width="1" />
+  <circle cx="622" cy="242" r="4.5" fill="#60A5FA" />
+  <text x="634" y="246" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">HYBRID_STATE + SCRATCH</text>
+  <text x="620" y="272" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">Fixed 64K GDN + QSA sparse KV ring;</text>
+  <text x="620" y="291" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">&lt;= 16,416 B peak LDS</text>
+  <rect x="885" y="220" width="266" height="92" rx="6" fill="#1C2028" stroke="#262B35" stroke-width="1" />
+  <circle cx="901" cy="242" r="4.5" fill="#8A94A3" />
+  <text x="913" y="246" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">SYSTEM HEADROOM</text>
+  <text x="899" y="272" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">3.26 GiB free for desktop/compositor;</text>
+  <text x="899" y="291" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">0 B AMD GTT spill</text>
+  <line x1="600" y1="332" x2="600" y2="348" stroke="#38C6B8" stroke-width="2" stroke-dasharray="4,3" />
+  <line x1="600" y1="412" x2="600" y2="424" stroke="#38C6B8" stroke-width="2" stroke-dasharray="4,3" />
+  <circle cx="600" cy="424" r="3" fill="#38C6B8" />
+  <rect x="110" y="348" width="980" height="64" rx="8" fill="#0B0D10" stroke="#38C6B8" stroke-width="1.2" />
+  <text x="600" y="374" text-anchor="middle" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">ASYNC LAYER-0 .pdxe DMA OVERLAP  ·  2 MiB PINNED STAGING BUFFER  ·  0 B GTT DELTA</text>
+  <text x="600" y="395" text-anchor="middle" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5">Streams (K+1) x 4,096 B over h2d_stream behind ~138 µs Layer-0 compute  →  ~5 µs exposed stall (5.1x lower KL than in-VRAM PQ)</text>
+  <text x="28" y="442" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.06em">v0.5.3 ADAPTIVE .pdxe ENGRAM RESIDENCY MODES (160M x 128 PER-LAYER EMBEDDING TABLE)</text>
+  <rect x="28" y="454" width="368" height="196" rx="8" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <rect x="28" y="454" width="368" height="4" rx="2" fill="#38C6B8" />
+  <text x="44" y="484" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="13" font-weight="700">1. HOST MODE (Q6 / Q4)</text>
+  <text x="44" y="503" fill="#38C6B8" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="500">Default · 16 GiB GPU + 16–64 GB RAM</text>
+  <line x1="44" y1="516" x2="380" y2="516" stroke="#262B35" stroke-width="1" />
+  <text x="44" y="540" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">Q6 Table</text>
+  <text x="380" y="540" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">16.64 GB · 18.5 GiB RAM floor</text>
+  <text x="44" y="567" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">Q4 Table (v0.5.3)</text>
+  <text x="380" y="567" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">11.52 GB · 12.48 GiB RAM floor</text>
+  <text x="44" y="594" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">Q6 -&gt; Q4 Delta</text>
+  <text x="380" y="594" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">-5.12 GB RAM · +0.0090 PPL</text>
+  <text x="44" y="621" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">VRAM / GTT</text>
+  <text x="380" y="621" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">13.68 GB arena · 0 B GTT</text>
+  <rect x="416" y="454" width="368" height="196" rx="8" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <rect x="416" y="454" width="368" height="4" rx="2" fill="#E5A448" />
+  <text x="432" y="484" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="13" font-weight="700">2. DEMAND-PAGED MMAP</text>
+  <text x="432" y="503" fill="#E5A448" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="500">--pdxe-demand-paged · Tight 16 GB / WSL2</text>
+  <line x1="432" y1="516" x2="768" y2="516" stroke="#262B35" stroke-width="1" />
+  <text x="432" y="540" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">Paging Policy</text>
+  <text x="768" y="540" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">OS MADV_RANDOM page cache</text>
+  <text x="432" y="567" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">Admission Floor</text>
+  <text x="768" y="567" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">512 MiB MemAvailable</text>
+  <text x="432" y="594" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">Swap / Pressure</text>
+  <text x="768" y="594" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">Graceful OS eviction under load</text>
+  <text x="432" y="621" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">VRAM / GTT</text>
+  <text x="768" y="621" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">13.68 GB arena · 0 B GTT</text>
+  <rect x="804" y="454" width="368" height="196" rx="8" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <rect x="804" y="454" width="368" height="4" rx="2" fill="#60A5FA" />
+  <text x="820" y="484" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="13" font-weight="700">3. FULL-VRAM SINGLE ARENA</text>
+  <text x="820" y="503" fill="#60A5FA" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="500">--pdxe-vram / --pdxe-mode auto · 24 GiB+ GPUs</text>
+  <line x1="820" y1="516" x2="1156" y2="516" stroke="#262B35" stroke-width="1" />
+  <text x="820" y="540" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">24 GiB Card (Q4)</text>
+  <text x="1156" y="540" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">23.47 GiB unified StaticArena</text>
+  <text x="820" y="567" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">32 GiB+ Card (Q6)</text>
+  <text x="1156" y="567" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">28.24 GiB unified StaticArena</text>
+  <text x="820" y="594" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">Host RAM / H2D</text>
+  <text x="1156" y="594" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">0 B runtime RAM · 0 B timed H2D</text>
+  <text x="820" y="621" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">Latency</text>
+  <text x="1156" y="621" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2" font-weight="500">Zero PCIe transfer on decode</text>
+</svg>

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610" width="1200" height="610" role="img" aria-labelledby="t d">
+  <title id="t">Paradox Engine v0.5.3 Downstream Accuracy, Perplexity, and Lossless Verification</title>
+  <desc id="d">Horizontal accuracy chart of HumanEval, GSM8K, and ToolUse-24 across Qwen3.5-9B, Qwen3.5-27B, and Qwen4-35B-A3B Q6 and Q4 artifacts, paired with WikiText-2 perplexity and Hot K=6 lossless verification receipts.</desc>
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#262B35" stroke-width="2" />
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1200" height="610" fill="#0E1013" />
+  <rect x="0.5" y="0.5" width="1199" height="609" fill="none" stroke="#262B35" stroke-width="1" />
+  <rect x="1" y="1" width="1198" height="74" fill="#15181D" />
+  <line x1="1" y1="75" x2="1199" y2="75" stroke="#262B35" stroke-width="1" />
+  <circle cx="32" cy="24" r="4" fill="#38C6B8" />
+  <text x="44" y="28" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="500" letter-spacing="0.08em">QUALITY RECEIPTS // LOSSY AOT COMPRESSION VS. LOSSLESS HOT K=6 VERIFICATION</text>
+  <text x="28" y="57" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" letter-spacing="-0.02em">Compression Fidelity: Downstream Tasks, Perplexity &amp; Footprint</text>
+  <rect x="1028" y="22" width="144" height="28" rx="14" fill="rgba(56, 198, 184, 0.14)" stroke="#38C6B8" stroke-width="1" />
+  <text x="1100" y="40" text-anchor="middle" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.06em">0 / 40,960 DIFFS</text>
+  <rect x="28" y="96" width="712" height="486" rx="8" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <text x="48" y="126" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700">Downstream Task Accuracy (temp=0, reasoning_effort=off)</text>
+  <rect x="48" y="138" width="12" height="12" rx="2" fill="#E5A448" />
+  <text x="66" y="148.5" fill="#A8B0BC" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5">HumanEval</text>
+  <rect x="180" y="138" width="12" height="12" rx="2" fill="#60A5FA" />
+  <text x="198" y="148.5" fill="#A8B0BC" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5">GSM8K</text>
+  <rect x="312" y="138" width="12" height="12" rx="2" fill="#38C6B8" />
+  <text x="330" y="148.5" fill="#A8B0BC" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5">ToolUse-24</text>
+  <line x1="262.0" y1="172" x2="262.0" y2="538" stroke="#20252E" stroke-width="1" stroke-dasharray="3,4" />
+  <text x="262.0" y="556" text-anchor="middle" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">0%</text>
+  <line x1="361.0" y1="172" x2="361.0" y2="538" stroke="#20252E" stroke-width="1" stroke-dasharray="3,4" />
+  <text x="361.0" y="556" text-anchor="middle" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">25%</text>
+  <line x1="460.0" y1="172" x2="460.0" y2="538" stroke="#20252E" stroke-width="1" stroke-dasharray="3,4" />
+  <text x="460.0" y="556" text-anchor="middle" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">50%</text>
+  <line x1="559.0" y1="172" x2="559.0" y2="538" stroke="#20252E" stroke-width="1" stroke-dasharray="3,4" />
+  <text x="559.0" y="556" text-anchor="middle" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">75%</text>
+  <line x1="658.0" y1="172" x2="658.0" y2="538" stroke="#20252E" stroke-width="1" stroke-dasharray="3,4" />
+  <text x="658.0" y="556" text-anchor="middle" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">100%</text>
+  <text x="48" y="200" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700">Qwen3.5-9B .pdx</text>
+  <text x="48" y="218" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">5.17 GB VRAM · 0 B host</text>
+  <rect x="262" y="176" width="323.6" height="16" rx="3" fill="#E5A448" />
+  <text x="593.6" y="188" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">81.71%</text>
+  <rect x="262" y="199" width="368.3" height="16" rx="3" fill="#60A5FA" />
+  <text x="638.3" y="211" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">93.00%</text>
+  <rect x="262" y="222" width="396.0" height="16" rx="3" fill="#38C6B8" />
+  <text x="666.0" y="234" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">100.00%</text>
+  <text x="48" y="294" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700">Qwen3.5-27B .pdx</text>
+  <text x="48" y="312" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">13.71 GB VRAM · 0 B host</text>
+  <rect x="262" y="270" width="374.3" height="16" rx="3" fill="#E5A448" />
+  <text x="644.3" y="282" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">94.51%</text>
+  <rect x="262" y="293" width="388.1" height="16" rx="3" fill="#60A5FA" />
+  <text x="658.1" y="305" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">98.00%</text>
+  <rect x="262" y="316" width="396.0" height="16" rx="3" fill="#38C6B8" />
+  <text x="666.0" y="328" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">100.00%</text>
+  <text x="48" y="388" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700">Qwen4-35B-A3B (Q6)</text>
+  <text x="48" y="406" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">13.68 GB VRAM + 16.64 GB host</text>
+  <rect x="262" y="364" width="357.4" height="16" rx="3" fill="#E5A448" />
+  <text x="627.4" y="376" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">90.24%</text>
+  <rect x="262" y="387" width="396.0" height="16" rx="3" fill="#60A5FA" />
+  <text x="666.0" y="399" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">100.00%</text>
+  <rect x="262" y="410" width="379.5" height="16" rx="3" fill="#38C6B8" />
+  <text x="649.5" y="422" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">95.83%</text>
+  <rect x="40" y="450" width="688" height="82" rx="6" fill="rgba(56, 198, 184, 0.14)" stroke="#38C6B8" stroke-width="1" />
+  <text x="48" y="482" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700">Qwen4-35B-A3B (Q4 · v0.5.3)</text>
+  <text x="48" y="500" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">13.68 GB VRAM + 11.52 GB host</text>
+  <rect x="262" y="458" width="359.8" height="16" rx="3" fill="#E5A448" />
+  <text x="629.8" y="470" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">90.85%</text>
+  <rect x="262" y="481" width="388.1" height="16" rx="3" fill="#60A5FA" />
+  <text x="658.1" y="493" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">98.00%</text>
+  <rect x="262" y="504" width="396.0" height="16" rx="3" fill="#38C6B8" />
+  <text x="666.0" y="516" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600">100.00%</text>
+  <rect x="760" y="96" width="412" height="270" rx="8" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <text x="782" y="126" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700">WikiText-2 Perplexity (Lower is Better)</text>
+  <text x="782" y="145" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">AOT IDP-TRELLIS (2.77–3.12 bpw, LOSSY VS. BF16)</text>
+  <text x="782" y="172" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">Qwen3.5-9B .pdx</text>
+  <text x="1070" y="172" text-anchor="end" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">5.17 GB</text>
+  <text x="1150" y="172" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">9.48</text>
+  <line x1="782" y1="181" x2="1150" y2="181" stroke="#20252E" stroke-width="1" />
+  <text x="782" y="202" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">Qwen3.5-9B GGUF UD-IQ3_XXS</text>
+  <text x="1070" y="202" text-anchor="end" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">~4.4 GB</text>
+  <text x="1150" y="202" text-anchor="end" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">8.70</text>
+  <line x1="782" y1="211" x2="1150" y2="211" stroke="#20252E" stroke-width="1" />
+  <text x="782" y="232" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">Qwen3.5-27B .pdx (0 HC flips)</text>
+  <text x="1070" y="232" text-anchor="end" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">13.71 GB</text>
+  <text x="1150" y="232" text-anchor="end" fill="#E5A448" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">7.72</text>
+  <line x1="782" y1="241" x2="1150" y2="241" stroke="#20252E" stroke-width="1" />
+  <text x="782" y="262" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">Qwen4-35B-A3B .pdxe Q6</text>
+  <text x="1070" y="262" text-anchor="end" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">13.68 + 16.64 GB</text>
+  <text x="1150" y="262" text-anchor="end" fill="#2CA398" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">7.7901</text>
+  <line x1="782" y1="271" x2="1150" y2="271" stroke="#20252E" stroke-width="1" />
+  <text x="782" y="292" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700">Qwen4-35B-A3B .pdxe Q4</text>
+  <text x="1070" y="292" text-anchor="end" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">13.68 + 11.52 GB</text>
+  <text x="1150" y="292" text-anchor="end" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">7.7991</text>
+  <rect x="782" y="312" width="368" height="40" rx="6" fill="rgba(56, 198, 184, 0.14)" stroke="#38C6B8" stroke-width="1" />
+  <text x="966" y="336" text-anchor="middle" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" font-weight="700">Q6 → Q4: -5.12 GB HOST RAM FOR +0.0090 PPL</text>
+  <rect x="760" y="384" width="412" height="198" rx="8" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <text x="782" y="414" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700">Where "Lossless" Strictly Applies</text>
+  <text x="782" y="433" fill="#8A94A3" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">HOT K=6 SPECULATIVE VERIFICATION VS. K=0 TARGET</text>
+  <text x="782" y="464" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5">Greedy Verification</text>
+  <text x="1150" y="464" text-anchor="end" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="700">0 / 40,960 token diffs</text>
+  <text x="782" y="493" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5">64K Ring-Wrap</text>
+  <text x="1150" y="493" text-anchor="end" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="700">27/27 bit-exact (0 u32 diffs)</text>
+  <text x="782" y="522" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5">Stochastic MC (gfx1030)</text>
+  <text x="1150" y="522" text-anchor="end" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="700">max TVD 0.00854 (&lt;= 0.012)</text>
+  <text x="782" y="551" fill="#A8B0BC" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5">AMD vs. NVIDIA (9B)</text>
+  <text x="1150" y="551" text-anchor="end" fill="#60A5FA" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="700">within 0.00035 nats KL</text>
+</svg>
