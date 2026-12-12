@@ -47,6 +47,15 @@ const experiments = [
       "Simulate twenty-four generations of language model self-modification across mode collapse, proxy reward hacking, greedy verifiers, and stepping-stone archives. Tune gate strictness and archive diversity to inspect variant lineages.",
     tags: ["Canvas 2D", "RSI Archive", "Verifier Telemetry"],
     visual: "verifier"
+  },
+  {
+    index: "EXP // 06",
+    slug: "anatomy-of-a-pdx",
+    name: "Anatomy of a PDX",
+    brief:
+      "Dissect how an upstream BF16 checkpoint becomes a single-arena Paradox Engine .pdx v2 deployment across nine interactive chapters: Hadamard rotation, IDP-Trellis quantization, causal error correction, byte-accurate slab layouts, adaptive .pdxe residency, and verified speculative execution.",
+    tags: ["Three.js", "Quantization", "PDX v2"],
+    visual: "pdx"
   }
 ] as const;
 ---
@@ -55,7 +64,7 @@ const experiments = [
   pagefindBody
   mainClass="af-lab-hub"
   title="The Signal Lab — Experiments"
-  description="Interactive browser instruments from NOC Thoughts: Local LLM Observatory, Kestrel Sound, Aftertone, Fold Register, and Verifier Gate."
+  description="Interactive browser instruments from NOC Thoughts: Local LLM Observatory, Kestrel Sound, Aftertone, Fold Register, Verifier Gate, and Anatomy of a PDX."
 >
   <header class="af-lab-hero">
     <p class="af-eyebrow"><span>THE SIGNAL LAB</span> // INTERACTIVE INSTRUMENTS</p>
@@ -202,6 +211,31 @@ const experiments = [
                 <line x1="359" y1="59" x2="353" y2="65" stroke="#E5A448" />
               </g>
               <text x="28" y="236" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10.5">TRUE u 0.977 · PROXY û 0.999 · DRIFT +0.022 · DIVERSITY 0.802</text>
+            </svg>
+          )}
+
+          {exp.visual === "pdx" && (
+            <svg viewBox="0 0 560 260" width="560" height="260" aria-hidden="true">
+              <rect width="560" height="260" fill="#0B0D10" />
+              <g stroke="rgba(255,255,255,0.07)" stroke-width="1">
+                <line x1="28" y1="54" x2="532" y2="54" />
+                <line x1="28" y1="126" x2="532" y2="126" />
+                <line x1="28" y1="198" x2="532" y2="198" />
+              </g>
+              <text x="28" y="34" fill="#38C6B8" font-family="JetBrains Mono, monospace" font-size="11">ANATOMY OF A PDX // 9 CHAPTERS · BF16 → .pdx v2 ARENA</text>
+              <rect x="28" y="68" width="54" height="44" rx="4" fill="#E5A448" />
+              <text x="55" y="94" text-anchor="middle" fill="#0E1013" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">SPINE</text>
+              <rect x="88" y="68" width="268" height="44" rx="4" fill="#38C6B8" />
+              <text x="222" y="94" text-anchor="middle" fill="#0E1013" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">TRELLIS_TRUNK + EXPERT_BANK</text>
+              <rect x="362" y="68" width="96" height="44" rx="4" fill="#60A5FA" />
+              <text x="410" y="94" text-anchor="middle" fill="#080C14" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">64K STATE</text>
+              <rect x="464" y="68" width="68" height="44" rx="4" fill="#1C2028" stroke="#37404E" />
+              <text x="498" y="94" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">SCRATCH</text>
+              <polyline fill="none" stroke="#E5A448" stroke-width="2" points="28,178 96,172 162,158 228,150 302,146 392,142 532,140" />
+              <circle cx="96" cy="172" r="3.5" fill="#E5A448" />
+              <circle cx="228" cy="150" r="3.5" fill="#38C6B8" />
+              <circle cx="392" cy="142" r="3.5" fill="#38C6B8" />
+              <text x="28" y="232" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10.5">alloc=1, free=1 · 4,096 B ALIGNED · 13.68 GB ARENA · 0 B GTT</text>
             </svg>
           )}
         </a>

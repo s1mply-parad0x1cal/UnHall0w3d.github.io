@@ -81,6 +81,7 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
       }
 
       .af-exp-tray {
+        box-sizing: border-box;
         position: sticky;
         bottom: 0;
         z-index: 45;
@@ -310,6 +311,26 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
           watch(spec, syncVg);
           watch(gen, syncVg);
           syncVg();
+        } else if (slug === "anatomy-of-a-pdx") {
+          const pdxStatus = document.getElementById("pdx-tray-status");
+          const syncPdx = () => {
+            statusEl.textContent = (pdxStatus?.textContent || "CH 01 / 09 · ORIGINAL MODEL").trim();
+            const hasNext = pdxStatus?.dataset.hasNext === "true";
+            actionBtn.hidden = !hasNext;
+            actionBtn.textContent = "Next Ch →";
+          };
+          const onPdxNext = () => {
+            document.dispatchEvent(new CustomEvent("pdx:next-chapter"));
+          };
+          actionBtn.addEventListener("click", onPdxNext);
+          watch(pdxStatus, syncPdx);
+          syncPdx();
+
+          cleanupExpTray = () => {
+            actionBtn.removeEventListener("click", onPdxNext);
+            observers.forEach((o) => o.disconnect());
+          };
+          return;
         }
 
         cleanupExpTray = () => {
