@@ -114,7 +114,7 @@ Before switching `llama-swap.yaml` over, I verified both spill cleanliness and n
 
 ## Trying It Yourself
 
-The results above are historical: they were measured on **v1 (`6d7db93`)**, not the stack now on the patch repository’s default branch. For a new installation, use the [v2 patches](https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations/tree/main/patches) and their [v2 benchmark report](https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations/blob/main/benchmarks/v2_regression_rectification.md).
+The results above are historical: they were measured on **v1 (`6d7db93`)**, not the stack now on the patch repository’s default branch. For a new installation, use the [v3 patch stack](https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations/tree/8d93cdca719dcb7637766148a8468ff03b262e5d/patches) (`e5e44bf`) and the matching [v3 benchmark report](https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations/blob/8d93cdca719dcb7637766148a8468ff03b262e5d/benchmarks/v3_p40_moe_qsa_rectification.md).
 
 To reproduce this article, use the [archived v1 patches and harness](https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations/tree/0d8b0c193e2b720a94d5a656b5d6482393cd2fd2) from the same pinned checkout. The commands below assume local clones of both repositories and a baseline build on `ee46715` using the same CMake options as the patched build.
 
