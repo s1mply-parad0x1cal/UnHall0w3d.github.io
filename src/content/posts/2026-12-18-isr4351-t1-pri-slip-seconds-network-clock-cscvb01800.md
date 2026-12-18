@@ -1,6 +1,6 @@
 ---
 title: "ISR 4351 T1/PRI Slip Seconds: When the Clock Says Locked and the NIM Disagrees"
-description: "Trace steady T1/PRI slip seconds on a Cisco ISR 4351 to an unlocked NIM PLL, apply the CSCvb01800 network-clock workaround, and line up the next step for CMR audio-quality complaints."
+description: "Trace steady T1/PRI slip seconds on a Cisco ISR 4351 to an unlocked NIM PLL, apply the CSCvb01800 workaround, and scope the next check for CMR audio drops."
 pubDate: 2026-12-18T12:00:00-05:00
 pillar: "unified-communications"
 tags: ["ios-xe", "cucm", "health-checks"]
@@ -12,9 +12,15 @@ validation:
 
 ## A Phone Ticket That Ended Up on a T1 Controller
 
-The ticket started where a lot of voice tickets start: one user, intermittent bad audio, and calls that sometimes dropped. By the time it got to me, the obvious stuff was already done. The handset, the handset cord, and the phone's Ethernet cable had all been swapped, and the complaints kept coming.
+The ticket started where a lot of voice tickets start: one user, intermittent bad audio, and calls that sometimes dropped. By the time it landed on my desk, the usual first-line hardware swaps were already out of the way. The handset, the handset cord, and the phone's Ethernet cable had all been replaced, and the complaints kept coming.
 
-Whoever looked at it before me had done good homework. They pulled the Cisco CallManager CDR/CMR records for the problem calls, saw elevated Severely Concealed Seconds (SCS), followed the destination device to the ISR 4351 that hands calls off to the carrier over a PRI, and ran two show commands. Here's a sanitized version of what they found:
+Whoever worked the ticket ahead of me had done solid homework. They pulled the Cisco CallManager CDR/CMR records for the problem calls, saw elevated Severely Concealed Seconds (SCS), followed the destination device to the ISR 4351 handing calls off to the carrier over an ISDN PRI, and checked the T1 controller and network clock state. The ask was to resolve the network clock issue they'd flagged and get after the SIP SCS audio drops.
+
+The clocking side was very fixable—it just took one layer past the textbook ISR 4000 command, and a 2016 field note to get around an entitlement-gated Cisco bug. One expectation to set up front: cleaning up a T1 removes a known source of voice degradation, but it does not automatically prove the user's SCS complaints are solved. Here is how the clocking issue came apart, what actually locked the NIM, and where the audio investigation goes from here.<!--more-->
+
+## Reading the Baseline Counters
+
+All CLI output below is sanitized and re-typed with a generic hostname (`PSTN-GW01`); the counters and status lines match what I pulled from the gateway. Here is the initial state that came over with the ticket:
 
 ```text
 PSTN-GW01#show controllers t1
@@ -40,15 +46,7 @@ There are no network clock sources configured
 Active source = UNAVAILABLE
 ```
 
-The ask was specific: fix the slip seconds and the network clock problem they'd flagged. That part was very fixable. It just took one more layer than the textbook answer, and a ten-year-old blog post to get there.
-
-One expectation to set up front: a clean T1 doesn't automatically mean the SCS complaints are solved. I'll cover where that goes next at the end.<!--more-->
-
-*All output in this post is sanitized and re-typed. Hostnames are generic, and the counters and status lines match what I saw on the box.*
-
-## Reading the Counters Before Touching Anything
-
-That controller output already tells most of the story:
+Before touching config, that output already tells most of the story:
 
 - **The physical line is clean.** 0 Line Code Violations, 0 Path Code Violations, 0 Frame Loss Seconds, and AIS/LOS/LOF all clear. Bad cabling, a failing smart jack, or a framing mismatch would show up here first.
 - **Slips arrive like clockwork.** 11 slips in 820 seconds works out to about one every 75 seconds, and 1,098 over 24 hours is about one every 79 seconds. In practice I watched them land every 60 to 90 seconds.
@@ -108,7 +106,7 @@ PSTN-GW01#show platform hardware subslot 0/1 module device networkclock
 PLL status= 2, and cntl = 6
 ```
 
-Hold on to that `PLL status= 2`. It comes back.
+That `PLL status= 2` is the line that exposes what happens next.
 
 ## Attempt One: The Textbook Fix (Software Says Locked)
 
@@ -144,18 +142,18 @@ The NIM was now `selected`, but its PLL still reported status 2. IOS XE's clock-
 
 > **Heads-up on clearing counters:** I used fresh 15-minute intervals to judge each change. Depending on platform and release, `clear controller t1` can re-initialize the controller instead of just zeroing counters, which can bounce the PRI. On a busy production PRI, either confirm the behavior on your release first or just let the current interval roll over.
 
-## Finding CSCvb01800 (and Amy Engineer's Post From 2016)
+## Finding CSCvb01800 (and Amy Engineer's 2016 Post)
 
-Searching for the software-locked, hardware-unlocked combination led to Cisco bug **CSCvb01800**, which covers how a NIM is (or isn't) brought into ISR 4000 backplane clocking. I tried to open the bug notes with my own Cisco ID and got blocked for lack of entitlement, which is the usual problem with older voice bugs.
+Searching for the software-locked, hardware-unlocked combination led to Cisco bug **CSCvb01800**, which covers how a NIM is (or isn't) brought into ISR 4000 backplane clocking. I tried pulling the bug details with my Cisco ID and hit the entitlement wall, which is nothing new on older voice defects.
 
-The workaround was in a 2016 post by [Amy Engineer](https://amyengineer.com/2016/10/21/bye-bye-2800s/), written as 2800s were going end-of-support. Her first version of the post used the same input-source and participate commands I'd just tried. Then a TAC engineer pointed her to CSCvb01800, and she updated the post with two changes:
+The workaround was sitting in a 2016 post by [Amy Engineer](https://amyengineer.com/2016/10/21/bye-bye-2800s/), written back when 2800s were heading end-of-support. Her original write-up used the same input-source and participate commands I'd just tried. Then a TAC engineer pointed her to CSCvb01800, and she updated the post with two changes:
 
-1. **Forget the input-source command.** Don't nominate the T1 as a chassis clock source.
+1. **Drop the `input-source` command.** Don't nominate the T1 as a chassis clock source.
 2. **Enter `no network-clock synchronization participate 0/1`** even though `participate` doesn't appear in the config. It's a hidden default and doesn't show up in `show running-config all` either.
 
-That keeps the NIM out of chassis clock participation, so it runs in its own clock domain and locks directly to the carrier's T1. Her expected result even showed `T0 : Internal`, the same chassis state I'd started with. The difference is what the NIM does underneath it.
+That pulls the NIM out of chassis backplane clock participation so it runs in its own clock domain and locks directly to the carrier's T1. Her expected output even showed `T0 : Internal`, the exact chassis state I'd started with—the difference is what the NIM hardware does underneath it.
 
-That's a ten-year-old field note solving a current ticket, and it's a good reminder of why these posts are worth writing. More on that below.
+<span class="image fit"><a href="/assets/images/isr4351-t1-pri-clocking-ties.svg" target="_blank" rel="noopener"><img src="/assets/images/isr4351-t1-pri-clocking-ties.svg" alt="Before-and-after diagram of Cisco ISR 4351 T1/PRI clocking ties showing subslot 0/1 NIM-1MFT-T1/E1 tied to the chassis backplane clock at PLL status 2 with slips before the change, and isolated into a standalone clock domain locked directly to the carrier T1 at PLL status 1 with zero slips after applying no network-clock synchronization participate 0/1" loading="lazy" decoding="async" width="1200" height="660" /></a></span>
 
 ## Applying the Workaround
 
@@ -205,9 +203,9 @@ PLL status= 1, and cntl = 6
 
 | Stage | Chassis T0 | NIM selected / participate | NIM PLL | Slips |
 |---|---|---|---|---|
-| Baseline | Internal | No / Yes | status 2 | One every 60–90 seconds |
-| Input-source nominated | T1 0/1/0, "Frequency Locked" | Yes / Yes | status 2 | Unchanged (one at 92 seconds) |
-| CSCvb01800 workaround | Internal | No / No | status 1 | 0 |
+| Baseline | Internal | No / Yes | status 2 (unlocked) | One every 60–90 seconds |
+| Input-source nominated | T1 0/1/0, "Frequency Locked" | Yes / Yes | status 2 (unlocked) | Unchanged (one at 92 seconds) |
+| CSCvb01800 workaround | Internal | No / No | status 1 (locked) | 0 |
 
 Then I watched the controller through a 5-minute check and a full 15-minute interval, well past the old 60 to 90 second cadence:
 
@@ -244,7 +242,7 @@ Next step is fresh test calls with packet captures at the network edge:
 
 That splits the problem into clear "where to look next" options:
 
-- **Damaged inside:** run captures hop by hop along the internal path between the phone and the gateway.
+- **Damaged inside:** step back hop by hop with packet captures across the internal path between the phone and the gateway.
 - **Damaged on arrival:** escalate to the carrier for last-mile or upstream review, and keep managing the provider until it's resolved or proven to be outside anything we can affect, such as a far-end business's own problem.
 
 ## Lessons Learned
@@ -253,7 +251,7 @@ That splits the problem into clear "where to look next" options:
 - **Read the counter pattern before touching config.** Zero code violations with Slip Secs and Errored Secs matching 1:1 points at timing, not cabling.
 - **Validate across intervals, not snapshots.** Slips every 60 to 90 seconds can hide in a 30-second spot check. A full 15-minute interval, then a 24-hour total, is what proves it.
 - **Fixing the line isn't fixing the complaint.** A clean T1 removes one cause of SCS. Edge captures decide whether the next call goes to your network team or your carrier.
-- **Write the field note anyway.** Amy Engineer's 2016 post beat my bug-entitlement access by a decade. Someone will hit the same thing years from now, and sometimes that someone is you.
+- **Write the field note anyway.** A huge shoutout to Amy Engineer here—her 2016 write-up beat Cisco's bug-entitlement wall by a decade and gave me the exact TAC-confirmed workaround I needed. Good field notes don't expire nearly as fast as we think; someone is going to hit the same quirk years later, and half the time that someone is your own future self.
 
 ## References
 
