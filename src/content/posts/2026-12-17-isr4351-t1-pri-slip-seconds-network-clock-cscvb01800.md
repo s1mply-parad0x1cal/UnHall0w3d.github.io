@@ -1,12 +1,12 @@
 ---
 title: "ISR 4351 T1/PRI Slip Seconds: When the Clock Says Locked and the NIM Disagrees"
 description: "Trace steady T1/PRI slip seconds on a Cisco ISR 4351 to an unlocked NIM PLL, apply the CSCvb01800 workaround, and scope the next check for CMR audio drops."
-pubDate: 2026-12-18T12:00:00-05:00
+pubDate: 2026-12-17T21:10:00-05:00
 pillar: "unified-communications"
 tags: ["ios-xe", "cucm", "health-checks"]
 validation:
   posture: "reference"
-  testedOn: "Cisco ISR 4351 with a single NIM-1MFT-T1/E1 (onboard PVDM4-32) carrying one ISDN PRI, two analog NIMs, and a motherboard PVDM4-64"
+  testedOn: "Cisco ISR 4351 running IOS XE 17.12.05a (isr4300-universalk9.17.12.05a.SPA.bin) with a single NIM-1MFT-T1/E1 (onboard PVDM4-32) carrying one ISDN PRI, two analog NIMs, and a motherboard PVDM4-64"
   limits: "Validated for T1 slip and errored second remediation on a chassis with one digital T1/E1 NIM. Multi-T1 chassis that share a backplane clock, and the CMR audio-quality complaints that started the ticket, are separate checks."
 ---
 
@@ -14,7 +14,7 @@ validation:
 
 The ticket started where a lot of voice tickets start: one user, intermittent bad audio, and calls that sometimes dropped. By the time it landed on my desk, the usual first-line hardware swaps were already out of the way. The handset, the handset cord, and the phone's Ethernet cable had all been replaced, and the complaints kept coming.
 
-Whoever worked the ticket ahead of me had done solid homework. They pulled the Cisco CallManager CDR/CMR records for the problem calls, saw elevated Severely Concealed Seconds (SCS), followed the destination device to the ISR 4351 handing calls off to the carrier over an ISDN PRI, and checked the T1 controller and network clock state. The ask was to resolve the network clock issue they'd flagged and get after the SIP SCS audio drops.
+Whoever worked the ticket ahead of me had done solid homework. They pulled the Cisco CallManager CDR/CMR records for the problem calls, saw elevated Severely Concealed Seconds (SCS), followed the destination device to the ISR 4351 (running IOS XE `17.12.05a`) handing calls off to the carrier over an ISDN PRI, and checked the T1 controller and network clock state. The ask was to resolve the network clock issue they'd flagged and get after the SIP SCS audio drops.
 
 The clocking side was very fixable—it just took one layer past the textbook ISR 4000 command, and a 2016 field note to get around an entitlement-gated Cisco bug. One expectation to set up front: cleaning up a T1 removes a known source of voice degradation, but it does not automatically prove the user's SCS complaints are solved. Here is how the clocking issue came apart, what actually locked the NIM, and where the audio investigation goes from here.<!--more-->
 
