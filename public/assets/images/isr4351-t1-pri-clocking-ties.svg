@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-labelledby="t d">
+  <title id="t">Cisco ISR 4351 T1/PRI Clock Source Ties: Before and After CSCvb01800 Workaround</title>
+  <desc id="d">Side-by-side schematic comparing ISR 4351 T1/PRI clocking ties before and after disabling subslot 0/1 backplane clock participation. Before: NIM-1MFT-T1/E1 participates in the chassis backplane clock, leaving the NIM hardware PLL unlocked at status 2 in both baseline and input-source nominated states with steady slips every 60 to 90 seconds. After: no network-clock synchronization participate 0/1 isolates the NIM and its onboard PVDM4-32 into a standalone clock domain locked directly to the carrier T1 at PLL status 1 with zero slips while the chassis stays on T0 Internal for non-TDM modules.</desc>
+
+  <defs>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E5A448" />
+    </marker>
+    <marker id="arrow-danger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#F28B8B" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#38C6B8" />
+    </marker>
+    <pattern id="subtle-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.025)" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Canvas & Outer Frame -->
+  <rect x="0" y="0" width="1200" height="660" fill="#0E1013" />
+  <rect x="0" y="75" width="1200" height="585" fill="url(#subtle-grid)" />
+  <rect x="0.5" y="0.5" width="1199" height="659" fill="none" stroke="#262B35" stroke-width="1" />
+
+  <!-- Top Header Bar -->
+  <rect x="1" y="1" width="1198" height="74" fill="#15181D" />
+  <line x1="1" y1="75" x2="1199" y2="75" stroke="#262B35" stroke-width="1" />
+  <circle cx="32" cy="24" r="4" fill="#38C6B8" />
+  <text x="44" y="28" fill="#8E98A8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="500" letter-spacing="0.08em">TOPOLOGY // ISR 4351 T1/PRI CLOCKING TIES · SUBSLOT 0/1 · CSCvb01800</text>
+  <text x="28" y="57" fill="#ECEEF2" font-family="'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" letter-spacing="-0.02em">Clock Source Ties: Backplane Participation vs. Standalone NIM Lock</text>
+  <rect x="1008" y="22" width="164" height="28" rx="14" fill="rgba(56, 198, 184, 0.14)" stroke="#38C6B8" stroke-width="1" />
+  <text x="1090" y="40" text-anchor="middle" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.06em">PLL STATUS 2 → 1</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PANEL: BEFORE (BACKPLANE PARTICIPATION ACTIVE)                   -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="96" width="558" height="486" rx="8" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <rect x="28" y="96" width="558" height="4" rx="2" fill="#E05D5D" />
+
+  <text x="48" y="128" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.5" font-weight="700" letter-spacing="0.04em">BEFORE // CHASSIS PARTICIPATION ACTIVE</text>
+  <text x="48" y="148" fill="#9CA3AF" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">Hidden default: <tspan font-family="'JetBrains Mono', ui-monospace, monospace" fill="#E5A448">network-clock synchronization participate 0/1</tspan></text>
+  <rect x="434" y="112" width="134" height="24" rx="12" fill="rgba(224, 93, 93, 0.14)" stroke="#E05D5D" stroke-width="1" />
+  <text x="501" y="128" text-anchor="middle" fill="#F28B8B" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.5" font-weight="600">~1 SLIP / 60–90s</text>
+  <line x1="48" y1="162" x2="566" y2="162" stroke="#262B35" stroke-width="1" />
+
+  <!-- Before: Carrier T1/PRI -->
+  <rect x="56" y="176" width="502" height="58" rx="6" fill="#1C2028" stroke="#343B48" stroke-width="1" />
+  <circle cx="76" cy="198" r="4" fill="#E5A448" />
+  <text x="88" y="202" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">CARRIER T1 / ISDN PRI CIRCUIT</text>
+  <text x="542" y="202" text-anchor="end" fill="#8E98A8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">ESF · B8ZS · ALARMS CLEAR</text>
+  <text x="72" y="222" fill="#A8B0BC" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">Clean physical layer (0 LCV / 0 PCV / 0 FLS) supplying carrier line clock</text>
+
+  <!-- Arrow: Carrier -> NIM (Before) -->
+  <line x1="307" y1="234" x2="307" y2="270" stroke="#E5A448" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-amber)" />
+  <rect x="322" y="241" width="218" height="22" rx="4" fill="#0B0D10" stroke="#262B35" stroke-width="1" />
+  <text x="431" y="256" text-anchor="middle" fill="#E5A448" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.5">clock source line primary (framer)</text>
+
+  <!-- Before: Subslot 0/1 NIM -->
+  <rect x="56" y="274" width="502" height="106" rx="6" fill="#1C2028" stroke="#E05D5D" stroke-width="1.3" />
+  <text x="72" y="298" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">SUBSLOT 0/1 · NIM-1MFT-T1/E1</text>
+  <text x="542" y="298" text-anchor="end" fill="#A8B0BC" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">T1 0/1/0 + PVDM4-32</text>
+  <text x="72" y="319" fill="#A8B0BC" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">Framer receives carrier clock, but hardware PLL fails to lock while tied to chassis</text>
+  <!-- Status Pills (Before) -->
+  <rect x="72" y="335" width="214" height="30" rx="4" fill="rgba(229, 164, 72, 0.14)" stroke="#E5A448" stroke-width="1" />
+  <text x="179" y="354" text-anchor="middle" fill="#E5A448" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" font-weight="600">ntwk_clk_participate: Yes</text>
+  <rect x="300" y="335" width="242" height="30" rx="4" fill="rgba(224, 93, 93, 0.16)" stroke="#E05D5D" stroke-width="1" />
+  <text x="421" y="354" text-anchor="middle" fill="#F28B8B" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" font-weight="700">PLL status= 2 (UNLOCKED)</text>
+
+  <!-- Arrow: NIM <-> Chassis Backplane (Before - CSCvb01800 trap) -->
+  <line x1="307" y1="382" x2="307" y2="424" stroke="#F28B8B" stroke-width="2" stroke-dasharray="5,3" marker-start="url(#arrow-danger)" marker-end="url(#arrow-danger)" />
+  <rect x="322" y="392" width="228" height="22" rx="4" fill="rgba(224, 93, 93, 0.12)" stroke="#E05D5D" stroke-width="1" />
+  <text x="436" y="407" text-anchor="middle" fill="#F28B8B" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.5" font-weight="600">Backplane Tie Active (CSCvb01800)</text>
+
+  <!-- Before: ISR 4351 Chassis Backplane Clock -->
+  <rect x="56" y="428" width="502" height="136" rx="6" fill="#0B0D10" stroke="#262B35" stroke-width="1" />
+  <text x="72" y="451" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" font-weight="700">ISR 4351 CHASSIS BACKPLANE CLOCK (T0)</text>
+  <text x="542" y="451" text-anchor="end" fill="#8E98A8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.5">2 STAGES TESTED</text>
+  <line x1="72" y1="462" x2="542" y2="462" stroke="#262B35" stroke-width="1" />
+
+  <!-- Stage 1 sub-row -->
+  <rect x="72" y="472" width="470" height="38" rx="4" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <text x="84" y="489" fill="#E5A448" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8" font-weight="700">1. BASELINE</text>
+  <text x="190" y="489" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">T0: Internal · selected: No</text>
+  <text x="84" y="504" fill="#9CA3AF" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11">Chassis free-runs on internal oscillator vs. carrier → 1,098 slips / 24h</text>
+
+  <!-- Stage 2 sub-row -->
+  <rect x="72" y="517" width="470" height="38" rx="4" fill="#15181D" stroke="#E05D5D" stroke-width="1" stroke-opacity="0.6" />
+  <text x="84" y="534" fill="#F28B8B" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8" font-weight="700">2. INPUT-SRC</text>
+  <text x="190" y="534" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.8">T0: T1 0/1/0 · selected: Yes</text>
+  <text x="84" y="549" fill="#9CA3AF" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11">IOS XE reports "Frequency Locked", but hardware PLL stays status= 2 → slip at 92s</text>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PANEL: AFTER (STANDALONE NIM CLOCK DOMAIN)                      -->
+  <!-- ===================================================================== -->
+  <rect x="614" y="96" width="558" height="486" rx="8" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <rect x="614" y="96" width="558" height="4" rx="2" fill="#38C6B8" />
+
+  <text x="634" y="128" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.5" font-weight="700" letter-spacing="0.04em">AFTER // STANDALONE NIM CLOCK DOMAIN</text>
+  <text x="634" y="148" fill="#9CA3AF" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">Applied: <tspan font-family="'JetBrains Mono', ui-monospace, monospace" fill="#38C6B8">no network-clock synchronization participate 0/1</tspan></text>
+  <rect x="1032" y="112" width="122" height="24" rx="12" fill="rgba(56, 198, 184, 0.14)" stroke="#38C6B8" stroke-width="1" />
+  <text x="1093" y="128" text-anchor="middle" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.5" font-weight="700">0 SLIP SECS</text>
+  <line x1="634" y1="162" x2="1152" y2="162" stroke="#262B35" stroke-width="1" />
+
+  <!-- After: Carrier T1/PRI -->
+  <rect x="642" y="176" width="502" height="58" rx="6" fill="#1C2028" stroke="#343B48" stroke-width="1" />
+  <circle cx="662" cy="198" r="4" fill="#38C6B8" />
+  <text x="674" y="202" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">CARRIER T1 / ISDN PRI CIRCUIT</text>
+  <text x="1128" y="202" text-anchor="end" fill="#8E98A8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">ESF · B8ZS · ALARMS CLEAR</text>
+  <text x="658" y="222" fill="#A8B0BC" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">Line timing recovered directly by subslot 0/1 with no backplane contention</text>
+
+  <!-- Arrow: Carrier -> NIM (After - Solid Teal Lock) -->
+  <line x1="893" y1="234" x2="893" y2="270" stroke="#38C6B8" stroke-width="2.5" marker-end="url(#arrow-teal)" />
+  <rect x="908" y="241" width="224" height="22" rx="4" fill="rgba(56, 198, 184, 0.12)" stroke="#38C6B8" stroke-width="1" />
+  <text x="1020" y="256" text-anchor="middle" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.5" font-weight="600">Direct Hardware PLL Lock (Line)</text>
+
+  <!-- After: Isolated Subslot 0/1 Domain -->
+  <rect x="642" y="274" width="502" height="106" rx="6" fill="#1C2028" stroke="#38C6B8" stroke-width="1.5" />
+  <text x="658" y="298" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" font-weight="700">SUBSLOT 0/1 · ISOLATED CLOCK DOMAIN</text>
+  <text x="1128" y="298" text-anchor="end" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11">T1 0/1/0 + PVDM4-32</text>
+  <text x="658" y="319" fill="#A8B0BC" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.8">NIM locks directly to carrier T1; onboard PVDM4-32 serves all 23 PRI channels locally</text>
+  <!-- Status Pills (After) -->
+  <rect x="658" y="335" width="214" height="30" rx="4" fill="rgba(56, 198, 184, 0.12)" stroke="#38C6B8" stroke-width="1" />
+  <text x="765" y="354" text-anchor="middle" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" font-weight="600">ntwk_clk_participate: No</text>
+  <rect x="886" y="335" width="242" height="30" rx="4" fill="#38C6B8" />
+  <text x="1007" y="354" text-anchor="middle" fill="#0E1013" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" font-weight="700">PLL status= 1 (LOCKED)</text>
+
+  <!-- Severed Backplane Tie -->
+  <line x1="893" y1="382" x2="893" y2="394" stroke="#4B5563" stroke-width="1.5" stroke-dasharray="3,3" />
+  <line x1="893" y1="414" x2="893" y2="426" stroke="#4B5563" stroke-width="1.5" stroke-dasharray="3,3" />
+  <circle cx="893" cy="404" r="10" fill="#0B0D10" stroke="#8E98A8" stroke-width="1.2" />
+  <line x1="888.5" y1="399.5" x2="897.5" y2="408.5" stroke="#E5A448" stroke-width="1.8" stroke-linecap="round" />
+  <line x1="897.5" y1="399.5" x2="888.5" y2="408.5" stroke="#E5A448" stroke-width="1.8" stroke-linecap="round" />
+  <rect x="912" y="393" width="224" height="22" rx="4" fill="#0B0D10" stroke="#262B35" stroke-width="1" />
+  <text x="1024" y="408" text-anchor="middle" fill="#A8B0BC" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.5">Backplane Tie Cut · No T0 Source</text>
+
+  <!-- After: ISR 4351 Chassis Backplane Clock -->
+  <rect x="642" y="428" width="502" height="136" rx="6" fill="#0B0D10" stroke="#262B35" stroke-width="1" />
+  <text x="658" y="451" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" font-weight="700">ISR 4351 CHASSIS BACKPLANE CLOCK</text>
+  <text x="1128" y="451" text-anchor="end" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10.5">T0 : INTERNAL (EXPECTED)</text>
+  <line x1="658" y1="462" x2="1128" y2="462" stroke="#262B35" stroke-width="1" />
+
+  <text x="658" y="483" fill="#A8B0BC" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5">Remaining chassis slots have no digital TDM line-clock dependency on subslot 0/1:</text>
+
+  <!-- Three compact chassis slot cards -->
+  <rect x="658" y="495" width="144" height="56" rx="4" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <text x="670" y="514" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" font-weight="700">0/0 · 3x1GE</text>
+  <text x="670" y="531" fill="#8E98A8" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5">Ethernet</text>
+  <text x="670" y="544" fill="#8E98A8" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5">No TDM clock tie</text>
+
+  <rect x="812" y="495" width="166" height="56" rx="4" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <text x="824" y="514" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" font-weight="700">0/2, 0/3 · FXS/FXO</text>
+  <text x="824" y="531" fill="#8E98A8" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5">Analog NIMs</text>
+  <text x="824" y="544" fill="#8E98A8" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5">No digital line clock</text>
+
+  <rect x="988" y="495" width="140" height="56" rx="4" fill="#15181D" stroke="#262B35" stroke-width="1" />
+  <text x="1000" y="514" fill="#ECEEF2" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" font-weight="700">0/4 · PVDM4-64</text>
+  <text x="1000" y="531" fill="#8E98A8" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5">Motherboard DSP</text>
+  <text x="1000" y="544" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="10">UP · Firmware OK</text>
+
+  <!-- Bottom Boundary / Verification Strip -->
+  <rect x="28" y="598" width="1144" height="44" rx="6" fill="#0B0D10" stroke="#262B35" stroke-width="1" />
+  <circle cx="48" cy="620" r="4" fill="#E5A448" />
+  <text x="60" y="624" fill="#E5A448" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" font-weight="700">BOUNDARY:</text>
+  <text x="134" y="624" fill="#A8B0BC" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5">Safe for single-T1/E1 NIM gateways. Multi-T1 chassis sharing a backplane clock require checking all NIM PLLs / CSCvb01800 fix.</text>
+  <text x="1156" y="624" text-anchor="end" fill="#38C6B8" font-family="'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" font-weight="600">SOAK: 5m + 15m (897s) · 0 SLIPS</text>
+</svg>
