@@ -311,6 +311,25 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
           watch(spec, syncVg);
           watch(gen, syncVg);
           syncVg();
+        } else if (slug === "mind") {
+          const mindStatus = document.getElementById("mind-tray-status");
+          const syncMind = () => {
+            statusEl.textContent = (mindStatus?.textContent || "MIND // DORMANT").trim();
+            actionBtn.hidden = false;
+            actionBtn.textContent = mindStatus?.dataset.streaming === "true" ? "Stop ■" : "Transmit →";
+          };
+          const onMindAction = () => {
+            document.dispatchEvent(new CustomEvent("mind:transmit"));
+          };
+          actionBtn.addEventListener("click", onMindAction);
+          watch(mindStatus, syncMind);
+          syncMind();
+
+          cleanupExpTray = () => {
+            actionBtn.removeEventListener("click", onMindAction);
+            observers.forEach((o) => o.disconnect());
+          };
+          return;
         } else if (slug === "anatomy-of-a-pdx") {
           const pdxStatus = document.getElementById("pdx-tray-status");
           const syncPdx = () => {

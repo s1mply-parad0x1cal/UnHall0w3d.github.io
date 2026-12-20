@@ -150,6 +150,25 @@ const toolboxCards = [
     </header>
 
     <div class="af-lab-grid">
+      <a class="af-lab-mini af-lab-mini--feature" href="/experiments/mind.html">
+        <div class="af-lab-mini__art" aria-hidden="true">
+          <img
+            src="/assets/images/mind-poster.webp"
+            width="1040"
+            height="520"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="af-lab-mini__body">
+          <span class="af-lab-mini__idx">EXP // 07 · LATENT SIGNAL · NEW</span>
+          <h3>Mind</h3>
+          <p>A language model's working state drawn as interference: dark until a prompt arrives, crystallizing while a simulated token stream plays, then decaying to stillness. Designed by Gemini 4 Neon, built by Claude Opus 5.5.</p>
+          <span class="af-bento-card__cta">Launch instrument →</span>
+        </div>
+      </a>
+
       <a class="af-lab-mini" href="/experiments/observatory.html">
         <div class="af-lab-mini__art af-lab-mini__art--obs" aria-hidden="true">
           <svg viewBox="0 0 280 96" width="280" height="96">
@@ -466,6 +485,41 @@ const toolboxCards = [
 
   .af-lab-mini:hover {
     border-color: var(--accent-verified);
+  }
+
+  .af-lab-mini--feature {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+
+  .af-lab-mini--feature .af-lab-mini__art {
+    flex: 0 0 52%;
+    border-bottom: 0;
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .af-lab-mini--feature .af-lab-mini__art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+  }
+
+  .af-lab-mini--feature .af-lab-mini__body {
+    justify-content: center;
+    padding: 1.25rem 1.5rem;
+  }
+
+  @media (max-width: 40rem) {
+    .af-lab-mini--feature {
+      flex-direction: column;
+    }
+
+    .af-lab-mini--feature .af-lab-mini__art {
+      border-right: 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
   }
 
   .af-lab-mini__art {

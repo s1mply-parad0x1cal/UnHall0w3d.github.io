@@ -8,7 +8,7 @@ interface Props {
 const { postCount } = Astro.props;
 ---
 
-<aside class="af-scope" data-signal-scope aria-label="Signal Console instrument panel">
+<aside class="af-scope" data-signal-scope data-active-tab="mind" aria-label="Signal Console instrument panel">
   <div class="af-scope__bar">
     <div class="af-scope__telemetry">
       <span class="af-scope__dot" aria-hidden="true"></span>
@@ -17,17 +17,32 @@ const { postCount } = Astro.props;
     <div class="af-scope__tabs" role="tablist" aria-label="Instrument display mode">
       <button
         type="button"
+        id="af-scope-tab-mind"
         role="tab"
         aria-selected="true"
-        data-scope-tab="scope"
+        aria-controls="af-scope-pane-mind"
+        data-scope-tab="mind"
         class="af-scope__tab is-active"
+      >
+        Mind
+      </button>
+      <button
+        type="button"
+        id="af-scope-tab-scope"
+        role="tab"
+        aria-selected="false"
+        aria-controls="af-scope-pane-scope"
+        data-scope-tab="scope"
+        class="af-scope__tab"
       >
         Scope
       </button>
       <button
         type="button"
+        id="af-scope-tab-operator"
         role="tab"
         aria-selected="false"
+        aria-controls="af-scope-pane-operator"
         data-scope-tab="operator"
         class="af-scope__tab"
       >
@@ -35,8 +50,10 @@ const { postCount } = Astro.props;
       </button>
       <button
         type="button"
+        id="af-scope-tab-chippy"
         role="tab"
         aria-selected="false"
+        aria-controls="af-scope-pane-chippy"
         data-scope-tab="chippy"
         class="af-scope__tab"
       >
@@ -46,7 +63,49 @@ const { postCount } = Astro.props;
   </div>
 
   <div class="af-scope__viewport">
-    <div class="af-scope__pane" data-scope-pane="scope">
+    <a
+      id="af-scope-pane-mind"
+      class="af-scope__pane af-scope__pane--mind"
+      data-scope-pane="mind"
+      role="tabpanel"
+      data-mind-link
+      href="/experiments/mind.html"
+      aria-label="Open Mind, the full-view LLM signal instrument"
+      transition:name="mind-viewport"
+    >
+      <img
+        class="af-mind__poster"
+        src="/assets/images/mind-poster.webp"
+        width="1040"
+        height="520"
+        alt="Mind: an interference manifold of cyan, violet, and amber ribbons wired to peripheral node constellations"
+        decoding="async"
+        data-mind-poster
+      />
+      <canvas class="af-mind__canvas" data-mind-canvas aria-hidden="true"></canvas>
+      <svg class="af-mind__overlay" viewBox="0 0 520 260" preserveAspectRatio="none" aria-hidden="true">
+        <line class="af-mind__axis" x1="0" y1="130" x2="520" y2="130" />
+        <line class="af-mind__axis" x1="260" y1="0" x2="260" y2="260" />
+        <line class="af-mind__sight" x1="18" y1="34" x2="212" y2="112" />
+        <line class="af-mind__sight" x1="502" y1="226" x2="318" y2="150" />
+        <g class="af-mind__ticks">
+          <line x1="130" y1="126" x2="130" y2="134" />
+          <line x1="390" y1="126" x2="390" y2="134" />
+          <line x1="256" y1="65" x2="264" y2="65" />
+          <line x1="256" y1="195" x2="264" y2="195" />
+        </g>
+      </svg>
+      <div class="af-mind__hud af-mind__hud--top" aria-hidden="true">
+        <span>LATENT // SIMULATED</span>
+        <span class="af-mind__credit">GEMINI 4 NEON × CLAUDE OPUS 5.5</span>
+      </div>
+      <div class="af-scope__hud" aria-hidden="true">
+        <span data-mind-phase>MIND // DORMANT</span>
+        <span class="af-mind__expand">EXPAND ↗</span>
+      </div>
+    </a>
+
+    <div id="af-scope-pane-scope" class="af-scope__pane" data-scope-pane="scope" role="tabpanel" aria-labelledby="af-scope-tab-scope">
       <canvas
         class="af-scope__canvas"
         data-scope-canvas
@@ -61,7 +120,7 @@ const { postCount } = Astro.props;
       </div>
     </div>
 
-    <div class="af-scope__pane af-scope__pane--portrait" data-scope-pane="operator" hidden>
+    <div id="af-scope-pane-operator" class="af-scope__pane af-scope__pane--portrait" data-scope-pane="operator" role="tabpanel" aria-labelledby="af-scope-tab-operator">
       <img
         src={site.author.avatar}
         width="720"
@@ -75,7 +134,7 @@ const { postCount } = Astro.props;
       </div>
     </div>
 
-    <div class="af-scope__pane af-scope__pane--portrait af-scope__pane--pixel" data-scope-pane="chippy" hidden>
+    <div id="af-scope-pane-chippy" class="af-scope__pane af-scope__pane--portrait af-scope__pane--pixel" data-scope-pane="chippy" role="tabpanel" aria-labelledby="af-scope-tab-chippy">
       <img
         src="/assets/images/chippy-avatar.webp"
         width="314"
@@ -106,6 +165,24 @@ const { postCount } = Astro.props;
   </dl>
 </aside>
 
+<script is:inline>
+  // Restore the visitor's last Signal Console tab before first paint (default: Mind).
+  (() => {
+    try {
+      const root = document.currentScript && document.currentScript.previousElementSibling;
+      const saved = localStorage.getItem("noc-thoughts.signal-console");
+      if (root && saved && /^(mind|scope|operator|chippy)$/.test(saved)) {
+        root.setAttribute("data-active-tab", saved);
+        for (const tab of root.querySelectorAll("[data-scope-tab]")) {
+          const on = tab.getAttribute("data-scope-tab") === saved;
+          tab.setAttribute("aria-selected", String(on));
+          tab.classList.toggle("is-active", on);
+        }
+      }
+    } catch (_) {}
+  })();
+</script>
+
 <script>
   let cleanupScope: (() => void) | null = null;
 
@@ -126,6 +203,17 @@ const { postCount } = Astro.props;
 
     let activeTab = "scope";
     let inView = true;
+    const TAB_KEY = "noc-thoughts.signal-console";
+    const HANDOFF_KEY = "noc-thoughts.mind-handoff";
+    const validTabs = new Set(tabs.map((t) => t.dataset.scopeTab || ""));
+    try {
+      const saved = localStorage.getItem(TAB_KEY);
+      if (saved && validTabs.has(saved)) root.dataset.activeTab = saved;
+    } catch {
+      /* storage unavailable: keep the server default */
+    }
+    activeTab = root.dataset.activeTab && validTabs.has(root.dataset.activeTab) ? root.dataset.activeTab : "mind";
+    root.dataset.activeTab = activeTab;
     let rafId: number | null = null;
     let lastFrame = 0;
     let phase = 0;
@@ -142,6 +230,165 @@ const { postCount } = Astro.props;
     };
 
     let palette = readPalette();
+
+    /* ---------------- Mind (lite tier) ---------------- */
+    type MindTrace = { cancel: (opts?: { silent?: boolean }) => void };
+    type MindState = { phase: string };
+    type MindApi = {
+      running: boolean;
+      start: () => void;
+      stop: () => void;
+      destroy: () => void;
+      renderStatic: (opts?: Record<string, unknown>) => void;
+      setPalette: (palette: Record<string, string>) => void;
+      poke: (nx: number, ny: number) => void;
+      setPointer: (nx: number, ny: number) => void;
+      snapshot: () => unknown;
+    };
+    type MindModule = {
+      createMind: (canvas: HTMLCanvasElement, opts: Record<string, unknown>) => MindApi | null;
+      readThemePalette: () => Record<string, string>;
+      simulateTrace: (text: string, opts?: Record<string, unknown>) => unknown;
+      playTrace: (mind: MindApi, trace: unknown, opts?: Record<string, unknown>) => MindTrace;
+    };
+
+    const mindLink = root.querySelector<HTMLAnchorElement>("[data-mind-link]");
+    const mindCanvas = root.querySelector<HTMLCanvasElement>("[data-mind-canvas]");
+    const mindPhase = root.querySelector<HTMLElement>("[data-mind-phase]");
+    const PHASE_LABEL: Record<string, string> = {
+      dormant: "MIND // DORMANT",
+      ingesting: "MIND // INGESTING",
+      resolving: "MIND // RESOLVING",
+      decaying: "MIND // DECAYING"
+    };
+    let mind: MindApi | null = null;
+    let mindMod: MindModule | null = null;
+    let mindLoading = false;
+    let mindFailed = false;
+    let mindIntroPlayed = false;
+    let mindTrace: MindTrace | null = null;
+    let mindLoadListener: (() => void) | null = null;
+    let lastPoke = 0;
+    let lastHud = 0;
+    let disposed = false;
+
+    const setMindPhase = (label: string) => {
+      if (mindPhase && mindPhase.textContent !== label) mindPhase.textContent = label;
+    };
+
+    const onMindFrame = (state: MindState) => {
+      const now = performance.now();
+      if (now - lastHud < 200) return;
+      lastHud = now;
+      setMindPhase(PHASE_LABEL[state.phase] || "MIND // DORMANT");
+    };
+
+    // Poster paints first; the engine loads only after window load + idle.
+    const whenIdle = (fn: () => void) => {
+      const run = () => {
+        mindLoadListener = null;
+        if (disposed) return;
+        if ("requestIdleCallback" in window) window.requestIdleCallback(fn, { timeout: 1500 });
+        else setTimeout(fn, 200);
+      };
+      if (document.readyState === "complete") run();
+      else {
+        mindLoadListener = run;
+        window.addEventListener("load", run, { once: true });
+      }
+    };
+
+    const loadMind = () => {
+      if (mind || mindLoading || mindFailed || !mindCanvas) return;
+      mindLoading = true;
+      whenIdle(async () => {
+        if (disposed) return;
+        try {
+          const url = "/assets/mind/mind-engine.mjs";
+          const mod = (await import(/* @vite-ignore */ url)) as MindModule;
+          if (disposed) return;
+          mindMod = mod;
+          mind = mod.createMind(mindCanvas, {
+            quality: "lite",
+            palette: mod.readThemePalette(),
+            onFrame: onMindFrame,
+            onLost: () => {
+              mindFailed = true;
+              root.classList.remove("is-mind-live");
+            }
+          });
+          if (!mind) {
+            mindFailed = true;
+            return;
+          }
+          // First frame matches the poster exactly, so the crossfade is seamless.
+          mind.renderStatic({ state: "resolving", reduced: reducedMotion.matches });
+          root.classList.add("is-mind-live");
+          syncPlayback();
+        } catch (err) {
+          mindFailed = true;
+          console.warn("Mind engine unavailable; keeping the static poster.", err);
+        } finally {
+          mindLoading = false;
+        }
+      });
+    };
+
+    const syncMind = () => {
+      if (!mindCanvas) return;
+      if (activeTab !== "mind") {
+        mind?.stop();
+        return;
+      }
+      if (!mind || !mindMod) {
+        loadMind();
+        return;
+      }
+      mind.setPalette(mindMod.readThemePalette());
+      if (reducedMotion.matches) {
+        mindTrace?.cancel({ silent: true });
+        mindTrace = null;
+        mind.stop();
+        mind.renderStatic({ reduced: true, state: "resolving" });
+        setMindPhase("MIND // STATIC");
+        return;
+      }
+      if (!inView || document.hidden) {
+        mind.stop();
+        return;
+      }
+      if (!mind.running) mind.start();
+      if (!mindIntroPlayed) {
+        mindIntroPlayed = true;
+        mindTrace = mindMod.playTrace(
+          mind,
+          mindMod.simulateTrace("noc-thoughts // signal console", { maxTokens: 72 }),
+          { onDone: () => (mindTrace = null) }
+        );
+      }
+    };
+
+    const onMindPointer = (event: PointerEvent) => {
+      if (!mind || !mindLink || reducedMotion.matches || event.pointerType === "touch") return;
+      const now = performance.now();
+      if (now - lastPoke < 90) return;
+      lastPoke = now;
+      const rect = mindLink.getBoundingClientRect();
+      const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = 1 - ((event.clientY - rect.top) / rect.height) * 2;
+      mind.poke(nx, ny);
+    };
+    const onMindLeave = () => mind?.setPointer(0, 0);
+    const onMindClick = () => {
+      try {
+        if (mind) sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(mind.snapshot()));
+      } catch {
+        /* handoff is best-effort */
+      }
+    };
+    mindLink?.addEventListener("pointermove", onMindPointer);
+    mindLink?.addEventListener("pointerleave", onMindLeave);
+    mindLink?.addEventListener("click", onMindClick);
 
     const drawFrame = (staticMode: boolean) => {
       const w = canvas.width;
@@ -227,6 +474,7 @@ const { postCount } = Astro.props;
       if (readout) {
         readout.textContent = reducedMotion.matches ? "TRACE // STATIC" : "TRACE // LOCKED";
       }
+      syncMind();
       if (activeTab !== "scope") return;
       if (reducedMotion.matches || !inView || document.hidden) {
         drawFrame(true);
@@ -238,16 +486,26 @@ const { postCount } = Astro.props;
 
     const selectTab = (next: string) => {
       activeTab = next;
+      root.dataset.activeTab = next;
+      try {
+        localStorage.setItem(TAB_KEY, next);
+      } catch {
+        /* storage unavailable */
+      }
       for (const tab of tabs) {
         const selected = tab.dataset.scopeTab === next;
         tab.setAttribute("aria-selected", String(selected));
         tab.classList.toggle("is-active", selected);
       }
-      for (const pane of panes) {
-        pane.hidden = pane.dataset.scopePane !== next;
-      }
       syncPlayback();
     };
+
+    for (const tab of tabs) {
+      const selected = tab.dataset.scopeTab === activeTab;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.classList.toggle("is-active", selected);
+    }
+    void panes;
 
     const onTabClick = (event: Event) => {
       const btn = event.currentTarget as HTMLButtonElement;
@@ -291,7 +549,17 @@ const { postCount } = Astro.props;
     syncPlayback();
 
     cleanupScope = () => {
+      disposed = true;
       stopLoop();
+      if (mindLoadListener) window.removeEventListener("load", mindLoadListener);
+      mindTrace?.cancel({ silent: true });
+      mindTrace = null;
+      mind?.destroy();
+      mind = null;
+      root.classList.remove("is-mind-live");
+      mindLink?.removeEventListener("pointermove", onMindPointer);
+      mindLink?.removeEventListener("pointerleave", onMindLeave);
+      mindLink?.removeEventListener("click", onMindClick);
       observer?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       document.removeEventListener("noc-theme-change", onThemeChange);
@@ -303,12 +571,12 @@ const { postCount } = Astro.props;
     };
   }
 
-  setupSignalScope();
   document.addEventListener("astro:page-load", setupSignalScope);
   document.addEventListener("astro:before-swap", () => {
     cleanupScope?.();
     cleanupScope = null;
   });
+  if (document.readyState !== "loading") setupSignalScope();
 </script>
 
 <style is:global>
@@ -375,7 +643,10 @@ const { postCount } = Astro.props;
     color: var(--text-primary);
   }
 
-  .af-scope__tab.is-active {
+  .af-scope[data-active-tab="mind"] .af-scope__tab[data-scope-tab="mind"],
+  .af-scope[data-active-tab="scope"] .af-scope__tab[data-scope-tab="scope"],
+  .af-scope[data-active-tab="operator"] .af-scope__tab[data-scope-tab="operator"],
+  .af-scope[data-active-tab="chippy"] .af-scope__tab[data-scope-tab="chippy"] {
     background: var(--bg-surface-elevated);
     color: var(--accent-signal-ink);
   }
@@ -394,8 +665,110 @@ const { postCount } = Astro.props;
     position: relative;
   }
 
-  .af-scope__pane[hidden] {
+  /* Two-class selector so it outranks .af-scope__pane--portrait { display: flex } */
+  .af-scope .af-scope__pane {
     display: none;
+  }
+
+  .af-scope[data-active-tab="mind"] .af-scope__pane[data-scope-pane="mind"],
+  .af-scope[data-active-tab="scope"] .af-scope__pane[data-scope-pane="scope"] {
+    display: block;
+  }
+
+  .af-scope[data-active-tab="operator"] .af-scope__pane[data-scope-pane="operator"],
+  .af-scope[data-active-tab="chippy"] .af-scope__pane[data-scope-pane="chippy"] {
+    display: flex;
+  }
+
+  /* Mind (lite): poster paints first, WebGL crossfades in once loaded */
+  .af-scope__pane--mind {
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    background: var(--bg-code);
+  }
+
+  .af-scope__pane--mind:focus-visible {
+    outline: 2px solid var(--accent-signal);
+    outline-offset: -2px;
+  }
+
+  .af-mind__poster,
+  .af-mind__canvas,
+  .af-mind__overlay {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .af-mind__poster {
+    object-fit: cover;
+  }
+
+  .af-mind__canvas {
+    opacity: 0;
+    transition: opacity 480ms ease;
+  }
+
+  .af-scope.is-mind-live .af-mind__canvas {
+    opacity: 1;
+  }
+
+  .af-mind__overlay {
+    pointer-events: none;
+  }
+
+  .af-mind__axis,
+  .af-mind__sight,
+  .af-mind__ticks line {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1;
+  }
+
+  .af-mind__axis {
+    stroke: rgba(236, 238, 242, 0.13);
+  }
+
+  .af-mind__sight {
+    stroke: rgba(236, 238, 242, 0.06);
+  }
+
+  .af-mind__ticks line {
+    stroke: rgba(236, 238, 242, 0.32);
+  }
+
+  .af-mind__hud--top {
+    position: absolute;
+    inset-inline: 0.8rem;
+    top: 0.6rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: #9CA3AF;
+    pointer-events: none;
+  }
+
+  .af-scope__pane--mind .af-scope__hud,
+  .af-mind__hud--top {
+    text-shadow: 0 0 6px #05070a, 0 0 2px #05070a;
+  }
+
+  .af-mind__expand {
+    color: #ECEEF2;
+    transition: color 160ms ease;
+  }
+
+  .af-scope__pane--mind:hover .af-mind__expand,
+  .af-scope__pane--mind:focus-visible .af-mind__expand {
+    color: #FFFFFF;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .af-scope__canvas {
@@ -493,6 +866,10 @@ const { postCount } = Astro.props;
   }
 
   @media (max-width: 34rem) {
+    .af-mind__credit {
+      display: none;
+    }
+
     .af-scope__stats {
       grid-template-columns: 1fr;
     }
@@ -500,6 +877,13 @@ const { postCount } = Astro.props;
     .af-scope__stats > div + div {
       border-left: 0;
       border-top: 1px solid var(--border-subtle);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .af-mind__canvas,
+    .af-mind__expand {
+      transition: none;
     }
   }
 </style>

@@ -56,6 +56,15 @@ const experiments = [
       "Dissect how an upstream BF16 checkpoint becomes a single-arena Paradox Engine .pdx v2 deployment across nine interactive chapters: Hadamard rotation, IDP-Trellis quantization, causal error correction, byte-accurate slab layouts, adaptive .pdxe residency, and verified speculative execution.",
     tags: ["Three.js", "Quantization", "PDX v2"],
     visual: "pdx"
+  },
+  {
+    index: "EXP // 07",
+    slug: "mind",
+    name: "Mind",
+    brief:
+      "Watch a language model's working state drawn as interference: a hand-rolled WebGL2 manifold that sits nearly dark until a prompt arrives, crystallizes while a labeled, simulated token stream plays, and decays back to stillness when the answer ends. Designed by Gemini 4 Neon, built by Claude Opus 5.5.",
+    tags: ["WebGL2", "GLSL", "Simulated Stream"],
+    visual: "mind"
   }
 ] as const;
 ---
@@ -64,7 +73,7 @@ const experiments = [
   pagefindBody
   mainClass="af-lab-hub"
   title="The Signal Lab — Experiments"
-  description="Interactive browser instruments from NOC Thoughts: Local LLM Observatory, Kestrel Sound, Aftertone, Fold Register, Verifier Gate, and Anatomy of a PDX."
+  description="Interactive browser instruments from NOC Thoughts: Local LLM Observatory, Kestrel Sound, Aftertone, Fold Register, Verifier Gate, Anatomy of a PDX, and Mind."
 >
   <header class="af-lab-hero">
     <p class="af-eyebrow"><span>THE SIGNAL LAB</span> // INTERACTIVE INSTRUMENTS</p>
@@ -238,6 +247,17 @@ const experiments = [
               <text x="28" y="232" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10.5">alloc=1, free=1 · 4,096 B ALIGNED · 13.68 GB ARENA · 0 B GTT</text>
             </svg>
           )}
+
+          {exp.visual === "mind" && (
+            <img
+              src="/assets/images/mind-poster.webp"
+              width="1040"
+              height="520"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          )}
         </a>
       </article>
     ))}
@@ -339,7 +359,8 @@ const experiments = [
     overflow: hidden;
   }
 
-  .af-lab-card__visual svg {
+  .af-lab-card__visual svg,
+  .af-lab-card__visual img {
     display: block;
     width: 100%;
     height: 100%;
