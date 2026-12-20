@@ -71,6 +71,25 @@ if (!fs.existsSync(path.join(DIST, "assets/images/chippy-avatar.webp"))) {
 if (!indexHtml.includes('/assets/images/chippy-avatar.webp')) {
   failures.push("Homepage missing /assets/images/chippy-avatar.webp reference");
 }
+// Mind (default Signal Console tab): static poster first, WebGL engine lazy-loaded
+for (const asset of [
+  "assets/images/mind-poster.webp",
+  "assets/images/experiments/mind.webp",
+  "assets/mind/mind-engine.mjs",
+  "assets/mind/app.mjs",
+  "experiments/mind.html"
+]) {
+  if (!fs.existsSync(path.join(DIST, asset))) failures.push(`Missing dist/${asset}`);
+}
+if (!indexHtml.includes('/assets/images/mind-poster.webp')) {
+  failures.push("Homepage missing /assets/images/mind-poster.webp Mind poster reference");
+}
+if (!/data-signal-scope[^>]*data-active-tab="mind"/.test(indexHtml)) {
+  failures.push('Homepage Signal Console must default to data-active-tab="mind"');
+}
+if (/<script[^>]+src="\/assets\/mind\/mind-engine\.mjs"/.test(indexHtml)) {
+  failures.push("Homepage must lazy-load the Mind engine, not reference it as a blocking script");
+}
 for (const file of distFiles.filter((f) => f.endsWith(".html"))) {
   const html = fs.readFileSync(file, "utf8");
   if (html.includes("Artwork unavailable") || html.includes("<chippy-pet")) {
