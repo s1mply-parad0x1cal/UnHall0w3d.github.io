@@ -77,6 +77,10 @@ for (const asset of [
   "assets/images/experiments/mind.webp",
   "assets/mind/mind-engine.mjs",
   "assets/mind/app.mjs",
+  "assets/mind/replays.mjs",
+  "assets/mind/qwen-run.mjs",
+  "assets/mind/qwen-t1.mjs",
+  "assets/mind/qwen-pll.mjs",
   "experiments/mind.html"
 ]) {
   if (!fs.existsSync(path.join(DIST, asset))) failures.push(`Missing dist/${asset}`);
