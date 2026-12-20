@@ -164,7 +164,7 @@ function mountMind(root) {
     if (reduced.matches) {
       clearTimeout(introTimer);
       if (trace) {
-        trace.cancel({ silent: true });
+        trace.cancel();
         trace = null;
       }
       setStreaming(false);
