@@ -346,7 +346,7 @@ const { postCount } = Astro.props;
       }
       mind.setPalette(mindMod.readThemePalette());
       if (reducedMotion.matches) {
-        mindTrace?.cancel({ silent: true });
+        mindTrace?.cancel();
         mindTrace = null;
         mind.stop();
         mind.renderStatic({ reduced: true, state: "resolving" });
