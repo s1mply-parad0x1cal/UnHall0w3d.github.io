@@ -17,8 +17,10 @@ const { postCount } = Astro.props;
     <div class="af-scope__tabs" role="tablist" aria-label="Instrument display mode">
       <button
         type="button"
+        id="af-scope-tab-mind"
         role="tab"
         aria-selected="true"
+        aria-controls="af-scope-pane-mind"
         data-scope-tab="mind"
         class="af-scope__tab is-active"
       >
@@ -26,8 +28,10 @@ const { postCount } = Astro.props;
       </button>
       <button
         type="button"
+        id="af-scope-tab-scope"
         role="tab"
         aria-selected="false"
+        aria-controls="af-scope-pane-scope"
         data-scope-tab="scope"
         class="af-scope__tab"
       >
@@ -35,8 +39,10 @@ const { postCount } = Astro.props;
       </button>
       <button
         type="button"
+        id="af-scope-tab-operator"
         role="tab"
         aria-selected="false"
+        aria-controls="af-scope-pane-operator"
         data-scope-tab="operator"
         class="af-scope__tab"
       >
@@ -44,8 +50,10 @@ const { postCount } = Astro.props;
       </button>
       <button
         type="button"
+        id="af-scope-tab-chippy"
         role="tab"
         aria-selected="false"
+        aria-controls="af-scope-pane-chippy"
         data-scope-tab="chippy"
         class="af-scope__tab"
       >
@@ -56,8 +64,10 @@ const { postCount } = Astro.props;
 
   <div class="af-scope__viewport">
     <a
+      id="af-scope-pane-mind"
       class="af-scope__pane af-scope__pane--mind"
       data-scope-pane="mind"
+      role="tabpanel"
       data-mind-link
       href="/experiments/mind.html"
       aria-label="Open Mind, the full-view LLM signal instrument"
@@ -95,7 +105,7 @@ const { postCount } = Astro.props;
       </div>
     </a>
 
-    <div class="af-scope__pane" data-scope-pane="scope">
+    <div id="af-scope-pane-scope" class="af-scope__pane" data-scope-pane="scope" role="tabpanel" aria-labelledby="af-scope-tab-scope">
       <canvas
         class="af-scope__canvas"
         data-scope-canvas
@@ -110,7 +120,7 @@ const { postCount } = Astro.props;
       </div>
     </div>
 
-    <div class="af-scope__pane af-scope__pane--portrait" data-scope-pane="operator">
+    <div id="af-scope-pane-operator" class="af-scope__pane af-scope__pane--portrait" data-scope-pane="operator" role="tabpanel" aria-labelledby="af-scope-tab-operator">
       <img
         src={site.author.avatar}
         width="720"
@@ -124,7 +134,7 @@ const { postCount } = Astro.props;
       </div>
     </div>
 
-    <div class="af-scope__pane af-scope__pane--portrait af-scope__pane--pixel" data-scope-pane="chippy">
+    <div id="af-scope-pane-chippy" class="af-scope__pane af-scope__pane--portrait af-scope__pane--pixel" data-scope-pane="chippy" role="tabpanel" aria-labelledby="af-scope-tab-chippy">
       <img
         src="/assets/images/chippy-avatar.webp"
         width="314"
@@ -163,6 +173,11 @@ const { postCount } = Astro.props;
       const saved = localStorage.getItem("noc-thoughts.signal-console");
       if (root && saved && /^(mind|scope|operator|chippy)$/.test(saved)) {
         root.setAttribute("data-active-tab", saved);
+        for (const tab of root.querySelectorAll("[data-scope-tab]")) {
+          const on = tab.getAttribute("data-scope-tab") === saved;
+          tab.setAttribute("aria-selected", String(on));
+          tab.classList.toggle("is-active", on);
+        }
       }
     } catch (_) {}
   })();
@@ -556,12 +571,12 @@ const { postCount } = Astro.props;
     };
   }
 
-  setupSignalScope();
   document.addEventListener("astro:page-load", setupSignalScope);
   document.addEventListener("astro:before-swap", () => {
     cleanupScope?.();
     cleanupScope = null;
   });
+  if (document.readyState !== "loading") setupSignalScope();
 </script>
 
 <style is:global>
@@ -862,6 +877,13 @@ const { postCount } = Astro.props;
     .af-scope__stats > div + div {
       border-left: 0;
       border-top: 1px solid var(--border-subtle);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .af-mind__canvas,
+    .af-mind__expand {
+      transition: none;
     }
   }
 </style>

@@ -695,7 +695,7 @@ export function createMind(canvas, options = {}) {
   });
   if (!gl) return null;
 
-  const floatTargets = Boolean(gl.getExtension("EXT_color_buffer_float"));
+  let floatTargets = Boolean(gl.getExtension("EXT_color_buffer_float"));
   const layout = buildLayout(seed);
 
   /* ---------------- programs ---------------- */
@@ -900,16 +900,38 @@ export function createMind(canvas, options = {}) {
       freeTarget(targets[key]);
       targets[key] = null;
     }
-    targets.scene = makeTarget(w, h);
-    const w1 = Math.max(2, w >> 1);
-    const h1 = Math.max(2, h >> 1);
-    targets.b1 = makeTarget(w1, h1);
-    targets.b1t = makeTarget(w1, h1);
-    if (q.bloomLevels > 1) {
-      const w2 = Math.max(2, w >> 2);
-      const h2 = Math.max(2, h >> 2);
-      targets.b2 = makeTarget(w2, h2);
-      targets.b2t = makeTarget(w2, h2);
+    const buildAll = () => {
+      targets.scene = makeTarget(w, h);
+      const w1 = Math.max(2, w >> 1);
+      const h1 = Math.max(2, h >> 1);
+      targets.b1 = makeTarget(w1, h1);
+      targets.b1t = makeTarget(w1, h1);
+      if (q.bloomLevels > 1) {
+        const w2 = Math.max(2, w >> 2);
+        const h2 = Math.max(2, h >> 2);
+        targets.b2 = makeTarget(w2, h2);
+        targets.b2t = makeTarget(w2, h2);
+      }
+      for (const t of Object.values(targets)) {
+        if (!t) continue;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
+        const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        if (status !== gl.FRAMEBUFFER_COMPLETE) return false;
+      }
+      return true;
+    };
+    if (!buildAll() && floatTargets) {
+      floatTargets = false;
+      for (const key of Object.keys(targets)) {
+        freeTarget(targets[key]);
+        targets[key] = null;
+      }
+      if (!buildAll()) {
+        lost = true;
+        stop();
+        onLost?.();
+      }
     }
   }
 
@@ -1531,8 +1553,7 @@ export function createMind(canvas, options = {}) {
   /* ---------------- lifecycle ---------------- */
   let lost = false;
   let destroyed = false;
-  const onContextLost = (e) => {
-    e.preventDefault();
+  const onContextLost = () => {
     lost = true;
     stop();
     onLost?.();

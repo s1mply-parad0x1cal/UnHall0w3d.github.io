@@ -198,12 +198,12 @@
 
     .mind-label {
       transform: translate(-50%, -50%);
-      opacity: 0.45;
-      transition: opacity 300ms ease, color 300ms ease;
+      color: #848D9C;
+      opacity: 1;
+      transition: color 300ms ease;
     }
 
     .mind-label.is-active {
-      opacity: 1;
       color: #ECEEF2;
     }
 
@@ -484,6 +484,14 @@
       .mind-credit {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mind-stage__canvas,
+      .mind-label,
+      .mind-lifecycle li {
+        transition: none;
       }
     }
   </style>

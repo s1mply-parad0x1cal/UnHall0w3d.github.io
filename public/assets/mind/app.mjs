@@ -87,6 +87,7 @@ function mountMind(root) {
   let streaming = false;
   let introTimer = 0;
   let inView = true;
+  const mountTime = performance.now();
 
   const setStreaming = (on) => {
     streaming = on;
@@ -122,14 +123,16 @@ function mountMind(root) {
     if (rateEl) rateEl.textContent = `TOKENS ${state.tokens} · ${tokenTimes.length.toFixed(1)} TOK/S`;
     if (countEl) countEl.textContent = `${state.tokens} TOKENS`;
     if (glyphL) glyphL.textContent = `∇E ${state.energy.toFixed(2)}`;
-    if (glyphT) glyphT.textContent = `t +${(now / 1000).toFixed(1)} s`;
+    if (glyphT) glyphT.textContent = `t +${((now - mountTime) / 1000).toFixed(1)} s`;
     for (const li of lifecycle) li.classList.toggle("is-current", li.dataset.phase === state.phase);
     const proj = api.projectClusters();
     proj.forEach((p, i) => {
       const span = labels[i];
       if (!span) return;
-      span.style.left = `${(p.x * 100).toFixed(2)}%`;
-      span.style.top = `${(p.y * 100).toFixed(2)}%`;
+      const lx = Math.min(90, Math.max(10, p.x * 100));
+      const ly = Math.min(88, Math.max(12, p.y * 100));
+      span.style.left = `${lx.toFixed(2)}%`;
+      span.style.top = `${ly.toFixed(2)}%`;
       const text = `C${i + 1} // ${p.weight.toFixed(2)}`;
       if (span.textContent !== text) span.textContent = text;
       span.classList.toggle("is-active", p.weight > 0.3);
@@ -159,8 +162,16 @@ function mountMind(root) {
 
   const syncPlayback = () => {
     if (reduced.matches) {
+      clearTimeout(introTimer);
+      if (trace) {
+        trace.cancel({ silent: true });
+        trace = null;
+      }
+      setStreaming(false);
       mind.stop();
       mind.renderStatic({ reduced: true, state: "resolving" });
+      if (phaseEl) phaseEl.textContent = "MIND // STATIC";
+      if (trayStatus) trayStatus.textContent = "MIND // STATIC";
       return;
     }
     if (inView && !document.hidden) mind.start();
@@ -185,6 +196,8 @@ function mountMind(root) {
       mind.renderStatic({ reduced: true, state: "resolving" });
       t.tokens.forEach((tok) => pushBar(tok.e));
       if (countEl) countEl.textContent = `${t.tokens.length} TOKENS`;
+      if (phaseEl) phaseEl.textContent = "MIND // STATIC";
+      if (trayStatus) trayStatus.textContent = "MIND // STATIC";
       return;
     }
     setStreaming(true);
