@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0E1013">
   <title>Mind — NOC Thoughts</title>
-  <meta name="description" content="A language model's working state drawn as interference: a WebGL2 manifold that stays dark until a prompt arrives, crystallizes while a simulated token stream plays, and decays back to stillness.">
+  <meta name="description" content="Watch token timing and entropy light up Mind’s constellations. Simulate a prompt or replay one of three Qwen3.5-9B runs captured with Paradox Engine.">
   <link rel="canonical" href="https://nocthoughts.com/experiments/mind.html">
   <link rel="stylesheet" href="/assets/site-header.css">
   <link rel="stylesheet" href="/assets/experiment-theme.css">
@@ -27,7 +27,26 @@
     #mind-app {
       max-width: var(--container-max);
       margin: 0 auto;
-      padding: 0 clamp(1rem, 3vw, 2rem) 3rem;
+      padding: 0 clamp(1rem, 3vw, 2rem) 1rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      align-items: start;
+      gap: 1.2rem;
+    }
+
+    .mind-hero,
+    .mind-credit,
+    .mind-lifecycle,
+    #mind-app.is-expanded .mind-stage,
+    #mind-app.is-expanded .mind-console {
+      grid-column: 1 / -1;
+    }
+
+    /* Dock the persistent player below the instrument, clear of the tray. */
+    body[data-exp-slug="mind"] .af-ambient {
+      position: static;
+      width: fit-content;
+      margin: 0 max(1rem, (100% - var(--container-max)) / 2) 1rem auto;
     }
 
     #mind-app *,
@@ -37,17 +56,7 @@
     }
 
     .mind-hero {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1.25rem;
-      padding: clamp(1.5rem, 3vw, 2.5rem) 0 1.25rem;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .mind-hero__copy {
-      max-width: 66ch;
+      padding-top: 1.6rem;
     }
 
     .mind-eyebrow {
@@ -65,9 +74,9 @@
     }
 
     .mind-hero h1 {
-      margin: 0 0 0.6rem;
+      margin: 0 0 0.3rem;
       font-family: var(--font-display);
-      font-size: clamp(2.25rem, 5vw, 3.5rem);
+      font-size: clamp(2rem, 4vw, 2.6rem);
       font-weight: 700;
       letter-spacing: -0.025em;
       line-height: 1.02;
@@ -76,50 +85,30 @@
     .mind-lede {
       margin: 0;
       color: var(--text-secondary);
-      font-size: 1.0625rem;
-      line-height: 1.7;
+      font-size: 1rem;
+      line-height: 1.5;
     }
 
     .mind-credit {
-      display: grid;
-      grid-template-columns: repeat(3, auto);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
       margin: 0;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-    }
-
-    .mind-credit > div {
-      padding: 0.55rem 0.85rem;
-    }
-
-    .mind-credit > div + div {
-      border-left: 1px solid var(--border-subtle);
-    }
-
-    .mind-credit dt {
-      font-family: var(--font-mono);
-      font-size: 0.6875rem;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
       color: var(--text-muted);
+      font: 0.75rem/1.5 var(--font-mono);
     }
 
-    .mind-credit dd {
-      margin: 0.15rem 0 0;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-primary);
-    }
+    .mind-credit dt, .mind-credit dd { display: inline; }
+    .mind-credit dt { text-transform: uppercase; }
+    .mind-credit dd { margin-left: 0.4rem; color: var(--text-secondary); }
 
     /* Stage */
     .mind-stage {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 78vh;
-      margin-top: 1.25rem;
+      max-height: 78svh;
+      scroll-margin-top: 4.5rem;
       overflow: hidden;
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
@@ -164,53 +153,38 @@
     .mind-sight { stroke: rgba(236, 238, 242, 0.055); }
     .mind-tick { stroke: rgba(236, 238, 242, 0.26); }
 
-    .mind-hud,
-    .mind-glyph,
-    .mind-label {
+    .mind-hud, .mind-expand {
       position: absolute;
-      font-family: var(--font-mono);
-      font-size: 0.6875rem;
+      font: 0.6875rem/1.5 var(--font-mono);
       letter-spacing: 0.04em;
-      color: #9CA3AF;
-      pointer-events: none;
+      color: #ECEEF2;
       text-shadow: 0 0 6px #05070a, 0 0 2px #05070a;
-      white-space: nowrap;
     }
 
-    .mind-hud--tl { top: 0.85rem; left: 1rem; color: #ECEEF2; }
-    .mind-hud--tr { top: 0.85rem; right: 1rem; }
-    .mind-hud--bl { bottom: 0.85rem; left: 1rem; }
-    .mind-hud--br { bottom: 0.7rem; right: 1rem; }
+    .mind-hud { pointer-events: none; }
+    .mind-hud--tl { top: 0.85rem; left: 1rem; }
+    .mind-hud--br { bottom: 0.85rem; right: 1rem; color: #C0D3E0; }
 
-    .mind-sim-flag {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border: 1px solid rgba(236, 238, 242, 0.22);
-      border-radius: var(--radius-pill);
-      color: #ECEEF2;
-      background: rgba(5, 7, 10, 0.55);
+    .mind-expand {
+      right: 0.5rem;
+      top: 0.4rem;
+      background: rgba(5, 7, 10, 0.6);
+      border-radius: var(--radius-sm);
+      border: 0;
+      padding: 0.45rem 0.55rem;
+      cursor: pointer;
     }
 
-    .mind-glyph { color: #848D9C; }
-    .mind-glyph--l { left: 1rem; top: 50%; transform: translateY(-140%); }
-    .mind-glyph--r { right: 1rem; top: 50%; transform: translateY(40%); }
-    .mind-glyph--t { left: 50%; top: 0.85rem; transform: translateX(12px); }
-
-    .mind-label {
-      transform: translate(-50%, -50%);
-      color: #848D9C;
-      opacity: 1;
-      transition: color 300ms ease;
-    }
-
-    .mind-label.is-active {
-      color: #ECEEF2;
-    }
+    .mind-expand:hover { text-decoration: underline; }
 
     .mind-fallback {
       position: absolute;
       left: 50%;
-      bottom: 3rem;
+      bottom: 2.5rem;
+      width: max-content;
+      max-width: 90%;
+      margin: 0;
+      text-align: center;
       transform: translateX(-50%);
       padding: 0.4rem 0.75rem;
       border: 1px solid rgba(236, 238, 242, 0.22);
@@ -225,10 +199,11 @@
 
     /* Console */
     .mind-console {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      gap: 0;
-      margin-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-self: stretch;
+      min-width: 0;
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       background: var(--bg-surface);
@@ -239,19 +214,51 @@
       min-width: 0;
     }
 
-    .mind-console > * + * {
-      border-left: 1px solid var(--border-subtle);
+    .mind-readout {
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .mind-prompt__head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.55rem;
+    .mind-console [hidden] { display: none; }
+
+    .mind-modes {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 3px;
+      padding: 3px;
+      margin-bottom: 0.65rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
     }
 
-    .mind-prompt label,
+    .mind-modes button, .mind-speed select {
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font: 0.75rem var(--font-mono);
+      min-height: 2.25rem;
+      cursor: pointer;
+    }
+
+    .mind-modes button:hover { color: var(--text-primary); }
+    .mind-modes button[aria-pressed="true"] {
+      background: var(--accent-verified-soft);
+      color: var(--accent-verified-ink);
+      border-color: var(--accent-verified);
+    }
+
+    .mind-recording { font: 0.75rem/1.55 var(--font-mono); color: var(--text-secondary); }
+    .mind-recording strong { display: block; color: var(--accent-verified-ink); }
+    .mind-recording p { margin: 0.45rem 0; font: 0.94rem/1.4 var(--font-sans); color: var(--text-primary); }
+    .mind-run-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .mind-speed { display: flex; align-items: center; gap: 0.45rem; }
+    .mind-speed select { background: var(--bg-canvas); border-color: var(--border-strong); padding-inline: 0.4rem; }
+    .mind-speed select:disabled { opacity: 0.65; cursor: default; }
+    .mind-details p { font: 0.88rem/1.55 var(--font-sans); margin: 0.5rem 0; white-space: pre-wrap; }
+    .mind-details + .mind-details { margin-top: 0.35rem; }
+
+
     .mind-readout h2 {
       margin: 0;
       font-family: var(--font-display);
@@ -259,18 +266,6 @@
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--text-primary);
-    }
-
-    .mind-badge {
-      padding: 0.15rem 0.5rem;
-      border: 1px solid var(--accent-signal);
-      border-radius: var(--radius-pill);
-      background: var(--accent-signal-soft);
-      color: var(--accent-signal-ink);
-      font-family: var(--font-mono);
-      font-size: 0.6875rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
     }
 
     .mind-prompt textarea {
@@ -288,29 +283,20 @@
       resize: vertical;
     }
 
-    .mind-prompt textarea:focus-visible,
-    .mind-prompt button:focus-visible {
+    #mind-app :is(button, textarea, summary, select):focus-visible {
       outline: 2px solid var(--accent-signal);
       outline-offset: 2px;
-    }
-
-    .mind-prompt__row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      margin-top: 0.7rem;
     }
 
     .mind-presets {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.35rem;
+      margin: 0.7rem 0 0;
     }
 
     .mind-presets button {
-      padding: 0.3rem 0.6rem;
+      padding: 0.45rem 0.55rem;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-pill);
       background: transparent;
@@ -325,8 +311,16 @@
       border-color: var(--accent-signal);
     }
 
+    .mind-presets button[aria-pressed="true"] {
+      border-color: var(--accent-signal);
+      color: var(--accent-signal-ink);
+      background: var(--bg-canvas);
+    }
+
     .mind-transmit {
-      padding: 0.5rem 0.95rem;
+      width: 100%;
+      margin-top: 0.8rem;
+      padding: 0.72rem;
       border: 0;
       border-radius: var(--radius-sm);
       background: var(--accent-signal);
@@ -365,9 +359,11 @@
     }
 
     .mind-entropy {
-      display: flex;
-      align-items: flex-end;
-      gap: 2px;
+      display: grid;
+      grid-template-columns: repeat(var(--samples, 1), minmax(0, 1fr));
+      grid-template-rows: 1fr;
+      align-items: end;
+      gap: 1px;
       height: 54px;
       margin: 0.6rem 0 0.9rem;
       padding: 4px;
@@ -378,7 +374,7 @@
     }
 
     .mind-entropy span {
-      flex: 0 0 3px;
+      min-width: 0;
       min-height: 2px;
       border-radius: 1px;
       background: var(--accent-verified);
@@ -392,15 +388,15 @@
 
     .mind-lifecycle {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
     .mind-lifecycle li {
-      padding: 0.5rem 0.6rem;
+      padding: 0.75rem 1rem;
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       color: var(--text-muted);
@@ -429,67 +425,59 @@
       color: var(--accent-verified-ink);
     }
 
-    .mind-replay {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem 0.6rem;
-      margin-top: 0.9rem;
-      padding-top: 0.8rem;
-      border-top: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      line-height: 1.5;
-    }
-
-    .mind-replay__label {
-      font-family: var(--font-mono);
-      font-size: 0.6875rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
+    .mind-details {
+      font: 0.72rem/1.7 var(--font-mono);
       color: var(--text-secondary);
     }
 
-    .mind-footnote {
-      margin: 1.25rem 0 0;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      line-height: 1.6;
-      color: var(--text-muted);
+    .mind-details summary { cursor: pointer; }
+    .mind-details summary:hover { color: var(--accent-verified-ink); }
+    .mind-details [data-mind-labels] {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.25rem;
+      margin-top: 0.4rem;
+    }
+
+    .mind-label.is-active { color: var(--accent-verified-ink); }
+    #mind-app:not(.is-mind-live) :is(.mind-console, .mind-expand, .mind-lifecycle) { display: none; }
+    #mind-app:not(.is-mind-live) .mind-stage { grid-column: 1 / -1; }
+
+    @media (min-width: 961px) {
+      #mind-app.is-expanded .mind-console { flex-direction: row; }
+      #mind-app.is-expanded .mind-console > * { flex: 1; }
+      #mind-app.is-expanded .mind-readout { border-top: 0; border-left: 1px solid var(--border-subtle); }
+    }
+
+    @media (max-width: 960px) {
+      #mind-app { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+      .mind-hero { padding-top: 1rem; }
+      .mind-lede { font-size: 0.94rem; line-height: 1.45; }
+      .mind-expand { display: none; }
+      .mind-console > * { padding: 0.85rem; }
+      .mind-prompt textarea { min-height: 4.25rem; height: 4.25rem; font-size: 1rem; }
+      .mind-note { font-size: 0.78rem; }
+      .mind-lifecycle { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+      .mind-lifecycle li { padding: 0.6rem; }
     }
 
     @media (max-width: 768px) {
-      .mind-stage {
-        aspect-ratio: 4 / 3;
-      }
+      .mind-transmit { display: none; }
+      [data-exp-slug="mind"] .af-exp-tray__action { min-height: 2.5rem; }
+    }
 
-      .mind-console {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .mind-console > * + * {
-        border-left: 0;
-        border-top: 1px solid var(--border-subtle);
-      }
-
-      .mind-glyph,
-      .mind-hud--tr,
-      .mind-hud--bl {
-        display: none;
-      }
-
-      .mind-sim-flag {
-        font-size: 0.625rem;
-      }
-
-      .mind-credit {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        width: 100%;
-      }
+    @media (max-width: 540px) {
+      .mind-stage { aspect-ratio: 4 / 3; max-height: 31svh; }
+      .mind-console > * { padding-block: 0.55rem; }
+      .mind-modes { margin-bottom: 0.45rem; }
+      .mind-presets { margin-top: 0.45rem; }
+      .mind-note { margin-top: 0.55rem; line-height: 1.45; }
+      .mind-entropy { height: 48px; margin-top: 0.4rem; }
+      .mind-presets button { padding-inline: 0.42rem; min-height: 2.25rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .mind-stage__canvas,
-      .mind-label,
       .mind-lifecycle li {
         transition: none;
       }
@@ -500,21 +488,14 @@
   <!-- SITE_HEADER -->
   <div id="mind-app" data-mind-app>
     <header class="mind-hero">
-      <div class="mind-hero__copy">
-        <p class="mind-eyebrow">EXP // 07 · <span>LATENT SIGNAL</span></p>
-        <h1>Mind</h1>
-        <p class="mind-lede">A language model's working state, drawn as interference. It sits nearly dark until a prompt arrives, crystallizes while tokens stream, and decays back to stillness the moment the answer ends.</p>
-      </div>
-      <dl class="mind-credit">
-        <div><dt>Design</dt><dd>Gemini 4 Neon</dd></div>
-        <div><dt>Build</dt><dd>Claude Opus 5.5</dd></div>
-        <div><dt>Driver</dt><dd>Simulated</dd></div>
-      </dl>
+      <p class="mind-eyebrow">EXP // 07 · <span>LATENT SIGNAL</span></p>
+      <h1>Mind</h1>
+      <p class="mind-lede">Replay one of three Qwen3.5-9B runs or simulate your own prompt.</p>
     </header>
 
     <section class="mind-stage" data-mind-stage aria-label="Mind instrument" style="view-transition-name: mind-viewport">
       <img class="mind-stage__poster" src="/assets/images/mind-poster.webp" width="1040" height="520" alt="" decoding="async">
-      <canvas class="mind-stage__canvas" data-mind-canvas role="img" aria-label="Mind: an interference manifold of translucent ribbons, six peripheral node constellations, and filament conduits that light up as a simulated token stream arrives"></canvas>
+      <canvas class="mind-stage__canvas" data-mind-canvas role="img" aria-label="Mind: an interference manifold of translucent ribbons, six peripheral node constellations, and filament conduits that light up as tokens arrive"></canvas>
       <svg class="mind-stage__overlay" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true" data-mind-overlay>
         <line class="mind-axis" x1="0" y1="450" x2="1600" y2="450" />
         <line class="mind-axis" x1="800" y1="0" x2="800" y2="900" />
@@ -523,55 +504,75 @@
         <line class="mind-sight" x1="1560" y1="60" x2="1180" y2="250" />
         <g data-mind-ticks></g>
       </svg>
-      <div data-mind-labels></div>
-      <span class="mind-glyph mind-glyph--t" data-mind-glyph-t>t +0.0 s</span>
-      <span class="mind-glyph mind-glyph--l" data-mind-glyph-l>∇E 0.10</span>
-      <span class="mind-glyph mind-glyph--r">λ 6.830 MHz</span>
-      <div class="mind-hud mind-hud--tl"><span data-mind-phase>MIND // DORMANT</span></div>
-      <div class="mind-hud mind-hud--tr"><span data-mind-env>E 0.10 · C 0.20 · H 0.00</span></div>
-      <div class="mind-hud mind-hud--bl"><span data-mind-rate>TOKENS 0 · 0.0 TOK/S</span></div>
-      <div class="mind-hud mind-hud--br"><span class="mind-sim-flag">SIMULATED · NO MODEL CONNECTED</span></div>
-      <p class="mind-fallback" data-mind-fallback hidden>WEBGL2 UNAVAILABLE // SHOWING STATIC POSTER</p>
+      <div class="mind-hud mind-hud--tl"><span data-mind-phase>MIND // STATIC</span></div>
+      <button type="button" class="mind-expand" data-mind-expand aria-expanded="false">Expand ↗</button>
+      <div class="mind-hud mind-hud--br" data-mind-source>STATIC POSTER</div>
+      <p class="mind-fallback" data-mind-fallback hidden>WEBGL2 UNAVAILABLE</p>
     </section>
 
     <section class="mind-console">
       <form class="mind-prompt" data-mind-form>
-        <div class="mind-prompt__head">
-          <label for="mind-input">Prompt</label>
-          <span class="mind-badge">SIMULATED</span>
+        <div class="mind-modes" role="group" aria-label="Token source">
+          <button type="button" data-mind-mode="recorded" aria-pressed="true">Real run replay</button>
+          <button type="button" data-mind-mode="simulated" aria-pressed="false">Simulated</button>
         </div>
-        <textarea id="mind-input" name="prompt" rows="3" maxlength="400" placeholder="Ask the void something…"></textarea>
-        <div class="mind-prompt__row">
-          <div class="mind-presets" role="group" aria-label="Sample prompts">
-            <button type="button" data-mind-preset="Why would a T1 slip once every seventy-five seconds?">T1 slips</button>
-            <button type="button" data-mind-preset="Explain speculative decoding to a network engineer.">Spec decode</button>
-            <button type="button" data-mind-preset="Write a haiku about a PLL finally locking.">PLL haiku</button>
+        <textarea hidden aria-label="Prompt" id="mind-input" name="prompt" rows="3" maxlength="400" placeholder="Ask the void something…"></textarea>
+        <div class="mind-presets" role="group" aria-label="Recorded prompts">
+          <button type="button" data-mind-preset="t1">T1 slips</button>
+          <button type="button" data-mind-preset="spec">Spec decode</button>
+          <button type="button" data-mind-preset="pll">PLL haiku</button>
+        </div>
+        <div class="mind-recording" data-mind-replay>
+          <p data-mind-question></p>
+          <div class="mind-run-meta">
+            <div><strong>Qwen3.5-9B · PDX</strong><span data-mind-engine></span></div>
+            <label class="mind-speed">Speed
+              <select aria-label="Playback speed" data-mind-speed>
+                <option value="1">1×</option>
+                <option value="0.5">0.5×</option>
+                <option value="0.25">0.25×</option>
+              </select>
+            </label>
           </div>
-          <button type="submit" class="mind-transmit" data-mind-transmit>Transmit →</button>
         </div>
-        <p class="mind-note">No model is connected. Your text is hashed in this tab to choose which constellations wake and to pace a synthetic token stream. Nothing leaves the page.</p>
+        <button type="submit" class="mind-transmit" data-mind-transmit>Play run →</button>
+        <p class="mind-note" data-mind-note></p>
       </form>
 
       <div class="mind-readout">
         <div class="mind-readout__head">
-          <h2>Token entropy</h2>
+          <h2 data-mind-chart-title>Token entropy</h2>
           <span class="mind-readout__meta" data-mind-count>0 TOKENS</span>
         </div>
         <div class="mind-entropy" data-mind-entropy aria-hidden="true"></div>
-        <ol class="mind-lifecycle" aria-label="Lifecycle">
-          <li data-phase="dormant" class="is-current"><b>Dormant</b>Dim lattice; constellations sit faint and unlinked.</li>
-          <li data-phase="ingesting"><b>Ingestion</b>A hash wakes 2–3 clusters; conduits light inward.</li>
-          <li data-phase="resolving"><b>Interference</b>Shells counter-rotate; every token fires a pulse.</li>
-          <li data-phase="decaying"><b>Decay</b>Critically damped springs return to stillness in about 2.5 s.</li>
-        </ol>
-        <div class="mind-replay">
-          <span class="mind-replay__label">RECORDED RUN // PENDING</span>
-          <span>A captured local decode trace will replace the simulator here, using the same trace format with no shader changes.</span>
-        </div>
+        <details class="mind-details">
+          <summary>Signal details</summary>
+          <div data-mind-rate></div>
+          <div data-mind-measured hidden></div>
+          <div data-mind-env></div>
+          <div data-mind-labels aria-label="Cluster weights"></div>
+        </details>
+        <details class="mind-details" data-mind-output hidden>
+          <summary>Model output</summary>
+          <p data-mind-answer></p>
+          <b>System prompt</b>
+          <p data-mind-system></p>
+        </details>
       </div>
     </section>
 
-    <p class="mind-footnote">LOCAL INSTRUMENT // Hand-rolled WebGL2: analytical-grid manifold, kNN constellations, spline conduits, HDR bloom, and ACES tone mapping. Zero dependencies and zero external requests. Reduced motion renders a single crystallized frame.<span id="mind-tray-status" hidden>MIND // DORMANT</span></p>
+    <ol class="mind-lifecycle" aria-label="Lifecycle">
+      <li data-phase="dormant"><b>Dormant</b>Faint constellations wait for a prompt.</li>
+      <li data-phase="ingesting"><b>Ingestion</b>Two or three clusters send light inward.</li>
+      <li data-phase="resolving"><b>Interference</b>Each token sends a pulse across the ribbons.</li>
+      <li data-phase="decaying"><b>Decay</b>The last pulses fade and the field settles.</li>
+    </ol>
+    <dl class="mind-credit">
+      <div><dt>Design</dt><dd>Gemini 4 Neon</dd></div>
+      <div><dt>Build</dt><dd>Claude Opus 5.5</dd></div>
+      <div><dt>Driver</dt><dd data-mind-driver>Recorded</dd></div>
+    </dl>
+    <span id="mind-tray-status" hidden>MIND // STATIC</span>
   </div>
 
   <script type="module" src="/assets/mind/app.mjs"></script>

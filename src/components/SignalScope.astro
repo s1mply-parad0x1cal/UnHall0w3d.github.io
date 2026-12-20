@@ -96,12 +96,12 @@ const { postCount } = Astro.props;
         </g>
       </svg>
       <div class="af-mind__hud af-mind__hud--top" aria-hidden="true">
-        <span>LATENT // SIMULATED</span>
-        <span class="af-mind__credit">GEMINI 4 NEON × CLAUDE OPUS 5.5</span>
+        <span>EXP // 07 · QWEN REPLAY</span>
+        <span data-mind-preview></span>
       </div>
       <div class="af-scope__hud" aria-hidden="true">
-        <span data-mind-phase>MIND // DORMANT</span>
-        <span class="af-mind__expand">EXPAND ↗</span>
+        <span data-mind-phase>MIND // STATIC</span>
+        <span class="af-mind__expand">Open Mind ↗</span>
       </div>
     </a>
 
@@ -234,6 +234,8 @@ const { postCount } = Astro.props;
     /* ---------------- Mind (lite tier) ---------------- */
     type MindTrace = { cancel: (opts?: { silent?: boolean }) => void };
     type MindState = { phase: string };
+    type Recording = { key: string; name: string };
+    type ReplayModule = { replays: Record<string, Recording> };
     type MindApi = {
       running: boolean;
       start: () => void;
@@ -243,17 +245,17 @@ const { postCount } = Astro.props;
       setPalette: (palette: Record<string, string>) => void;
       poke: (nx: number, ny: number) => void;
       setPointer: (nx: number, ny: number) => void;
-      snapshot: () => unknown;
+      snapshot: () => object;
     };
     type MindModule = {
       createMind: (canvas: HTMLCanvasElement, opts: Record<string, unknown>) => MindApi | null;
       readThemePalette: () => Record<string, string>;
-      simulateTrace: (text: string, opts?: Record<string, unknown>) => unknown;
       playTrace: (mind: MindApi, trace: unknown, opts?: Record<string, unknown>) => MindTrace;
     };
 
     const mindLink = root.querySelector<HTMLAnchorElement>("[data-mind-link]");
     const mindCanvas = root.querySelector<HTMLCanvasElement>("[data-mind-canvas]");
+    const mindPreview = root.querySelector<HTMLElement>("[data-mind-preview]");
     const mindPhase = root.querySelector<HTMLElement>("[data-mind-phase]");
     const PHASE_LABEL: Record<string, string> = {
       dormant: "MIND // DORMANT",
@@ -265,11 +267,12 @@ const { postCount } = Astro.props;
     let mindMod: MindModule | null = null;
     let mindLoading = false;
     let mindFailed = false;
-    let mindIntroPlayed = false;
+    let recordings: Recording[] = [];
+    let runIndex = 0;
+    let nextRunTimer = 0;
     let mindTrace: MindTrace | null = null;
     let mindLoadListener: (() => void) | null = null;
     let lastPoke = 0;
-    let lastHud = 0;
     let disposed = false;
 
     const setMindPhase = (label: string) => {
@@ -277,10 +280,7 @@ const { postCount } = Astro.props;
     };
 
     const onMindFrame = (state: MindState) => {
-      const now = performance.now();
-      if (now - lastHud < 200) return;
-      lastHud = now;
-      setMindPhase(PHASE_LABEL[state.phase] || "MIND // DORMANT");
+      setMindPhase(reducedMotion.matches ? "MIND // STATIC" : PHASE_LABEL[state.phase] || "MIND // DORMANT");
     };
 
     // Poster paints first; the engine loads only after window load + idle.
@@ -298,35 +298,50 @@ const { postCount } = Astro.props;
       }
     };
 
+    const stopPreview = () => {
+      clearTimeout(nextRunTimer);
+      nextRunTimer = 0;
+      mindTrace?.cancel();
+      mindTrace = null;
+      mind?.stop();
+    };
+
+    const showPoster = () => {
+      mindFailed = true;
+      stopPreview();
+      if (mindPreview) mindPreview.textContent = "";
+      root.classList.remove("is-mind-live");
+      setMindPhase("MIND // STATIC");
+    };
+
     const loadMind = () => {
       if (mind || mindLoading || mindFailed || !mindCanvas) return;
       mindLoading = true;
       whenIdle(async () => {
         if (disposed) return;
         try {
-          const url = "/assets/mind/mind-engine.mjs";
-          const mod = (await import(/* @vite-ignore */ url)) as MindModule;
+          const engineUrl = "/assets/mind/mind-engine.mjs";
+          const replayUrl = "/assets/mind/replays.mjs";
+          const [mod, library] = await Promise.all([
+            import(/* @vite-ignore */ engineUrl) as Promise<MindModule>,
+            import(/* @vite-ignore */ replayUrl) as Promise<ReplayModule>
+          ]);
           if (disposed) return;
+          recordings = Object.values(library.replays);
           mindMod = mod;
           mind = mod.createMind(mindCanvas, {
             quality: "lite",
             palette: mod.readThemePalette(),
             onFrame: onMindFrame,
-            onLost: () => {
-              mindFailed = true;
-              root.classList.remove("is-mind-live");
-            }
+            onLost: showPoster
           });
-          if (!mind) {
-            mindFailed = true;
-            return;
-          }
-          // First frame matches the poster exactly, so the crossfade is seamless.
-          mind.renderStatic({ state: "resolving", reduced: reducedMotion.matches });
+          if (!mind) return showPoster();
+          // Start from the same seeded pose as the poster.
+          if (!reducedMotion.matches) mind.renderStatic({ state: "resolving" });
           root.classList.add("is-mind-live");
           syncPlayback();
         } catch (err) {
-          mindFailed = true;
+          showPoster();
           console.warn("Mind engine unavailable; keeping the static poster.", err);
         } finally {
           mindLoading = false;
@@ -335,37 +350,39 @@ const { postCount } = Astro.props;
     };
 
     const syncMind = () => {
-      if (!mindCanvas) return;
-      if (activeTab !== "mind") {
-        mind?.stop();
+      if (disposed || !mindCanvas || mindFailed) return;
+      if (activeTab !== "mind" || !inView || document.hidden) {
+        stopPreview();
         return;
       }
       if (!mind || !mindMod) {
         loadMind();
         return;
       }
-      mind.setPalette(mindMod.readThemePalette());
+      const run = recordings[runIndex];
+      if (mindPreview) {
+        mindPreview.textContent = `${run.name} · ${runIndex + 1}/${recordings.length}`;
+      }
+      if (mindLink) mindLink.setAttribute("aria-label", `Open Mind to replay Qwen3.5-9B · ${run.name}`);
       if (reducedMotion.matches) {
-        mindTrace?.cancel();
-        mindTrace = null;
-        mind.stop();
-        mind.renderStatic({ reduced: true, state: "resolving" });
+        stopPreview();
+        mind.renderStatic({ reduced: true, state: "resolving", trace: run });
         setMindPhase("MIND // STATIC");
         return;
       }
-      if (!inView || document.hidden) {
-        mind.stop();
-        return;
-      }
       if (!mind.running) mind.start();
-      if (!mindIntroPlayed) {
-        mindIntroPlayed = true;
-        mindTrace = mindMod.playTrace(
-          mind,
-          mindMod.simulateTrace("noc-thoughts // signal console", { maxTokens: 72 }),
-          { onDone: () => (mindTrace = null) }
-        );
-      }
+      if (mindTrace || nextRunTimer) return;
+      mindTrace = mindMod.playTrace(mind, run, {
+        onDone: () => {
+          mindTrace = null;
+          // Leave the current label in place while its last pulses fade.
+          nextRunTimer = window.setTimeout(() => {
+            nextRunTimer = 0;
+            runIndex = (runIndex + 1) % recordings.length;
+            syncMind();
+          }, 2600);
+        }
+      });
     };
 
     const onMindPointer = (event: PointerEvent) => {
@@ -381,7 +398,10 @@ const { postCount } = Astro.props;
     const onMindLeave = () => mind?.setPointer(0, 0);
     const onMindClick = () => {
       try {
-        if (mind) sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(mind.snapshot()));
+        if (mind && !mindFailed) {
+          const snapshot = { ...mind.snapshot(), preset: recordings[runIndex].key };
+          sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(snapshot));
+        }
       } catch {
         /* handoff is best-effort */
       }
@@ -539,7 +559,10 @@ const { postCount } = Astro.props;
     observer?.observe(root);
 
     const onVisibility = () => syncPlayback();
-    const onThemeChange = () => syncPlayback();
+    const onThemeChange = () => {
+      if (mind && mindMod && !mindFailed) mind.setPalette(mindMod.readThemePalette());
+      syncPlayback();
+    };
     const onMotionChange = () => syncPlayback();
 
     document.addEventListener("visibilitychange", onVisibility);
@@ -552,8 +575,7 @@ const { postCount } = Astro.props;
       disposed = true;
       stopLoop();
       if (mindLoadListener) window.removeEventListener("load", mindLoadListener);
-      mindTrace?.cancel({ silent: true });
-      mindTrace = null;
+      stopPreview();
       mind?.destroy();
       mind = null;
       root.classList.remove("is-mind-live");
@@ -683,6 +705,7 @@ const { postCount } = Astro.props;
   /* Mind (lite): poster paints first, WebGL crossfades in once loaded */
   .af-scope__pane--mind {
     aspect-ratio: 2 / 1;
+    min-width: 0;
     overflow: hidden;
     color: inherit;
     text-decoration: none;
@@ -754,13 +777,25 @@ const { postCount } = Astro.props;
     pointer-events: none;
   }
 
+  [data-mind-preview] {
+    text-transform: uppercase;
+    color: #C0D3E0;
+  }
+
+  @media (max-width: 380px) {
+    .af-mind__hud--top {
+      font-size: 0.6rem;
+      inset-inline: 0.5rem;
+    }
+  }
+
   .af-scope__pane--mind .af-scope__hud,
   .af-mind__hud--top {
     text-shadow: 0 0 6px #05070a, 0 0 2px #05070a;
   }
 
   .af-mind__expand {
-    color: #ECEEF2;
+    color: #72DACE;
     transition: color 160ms ease;
   }
 
@@ -866,8 +901,13 @@ const { postCount } = Astro.props;
   }
 
   @media (max-width: 34rem) {
-    .af-mind__credit {
-      display: none;
+    .af-scope__pane--mind {
+      aspect-ratio: auto;
+      height: max(208px, 45vw);
+    }
+
+    .af-scope__tab {
+      padding-inline: 0.45rem;
     }
 
     .af-scope__stats {

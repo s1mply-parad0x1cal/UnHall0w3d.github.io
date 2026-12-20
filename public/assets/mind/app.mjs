@@ -1,19 +1,20 @@
 /*
  * MIND // full-view controller for /experiments/mind.html
  * Design: Gemini 4 Neon · Build: Claude Opus 5.5
- * Drives the shared engine at "full" quality from a labeled, simulated prompt
- * box. A recorded decode trace can replace simulateTrace() later (same format).
+ * Drives one renderer from either the local simulator or an offline decode.
  */
 import { createMind, readThemePalette, simulateTrace, playTrace } from "./mind-engine.mjs";
+import { replays, bitScale } from "./replays.mjs";
 
 const HANDOFF_KEY = "noc-thoughts.mind-handoff";
 const PHASE_LABEL = {
+  static: "MIND // STATIC",
   dormant: "MIND // DORMANT",
   ingesting: "MIND // INGESTING",
   resolving: "MIND // RESOLVING",
   decaying: "MIND // DECAYING"
 };
-const MAX_BARS = 96;
+const MAX_BARS = 140;
 
 function readHandoff() {
   try {
@@ -33,13 +34,21 @@ function mountMind(root) {
   const canvas = $("[data-mind-canvas]");
   const form = $("[data-mind-form]");
   const input = $("#mind-input");
+  const modes = root.querySelectorAll("[data-mind-mode]");
+  const speed = $("[data-mind-speed]");
+  const note = $("[data-mind-note]");
+  const simulationNote = "Your prompt stays in this tab. Timing and entropy are simulated.";
+  const measured = $("[data-mind-measured]");
+  const presetGroup = $(".mind-presets");
+  const presets = presetGroup.querySelectorAll("[data-mind-preset]");
   const transmitBtn = $("[data-mind-transmit]");
   const phaseEl = $("[data-mind-phase]");
   const envEl = $("[data-mind-env]");
   const rateEl = $("[data-mind-rate]");
   const countEl = $("[data-mind-count]");
-  const glyphT = $("[data-mind-glyph-t]");
-  const glyphL = $("[data-mind-glyph-l]");
+  const expandBtn = $("[data-mind-expand]");
+  const sourceEl = $("[data-mind-source]");
+  const driverEl = $("[data-mind-driver]");
   const entropyEl = $("[data-mind-entropy]");
   const labelsEl = $("[data-mind-labels]");
   const ticksEl = $("[data-mind-ticks]");
@@ -81,27 +90,34 @@ function mountMind(root) {
     return span;
   });
 
+  const snapshot = readHandoff();
+  let recorded = true;
+  let replay = Object.hasOwn(replays, snapshot?.preset) ? replays[snapshot.preset] : replays.spec;
   let trace = null;
   let tokenTimes = [];
   let lastHud = 0;
   let streaming = false;
   let introTimer = 0;
   let inView = true;
-  const mountTime = performance.now();
+  let offline = false;
+  let lastPhase = "";
+  let currentTrace = null;
 
   const setStreaming = (on) => {
     streaming = on;
-    if (transmitBtn) {
-      transmitBtn.dataset.streaming = String(on);
-      transmitBtn.textContent = on ? "Stop ■" : "Transmit →";
-    }
-    if (trayStatus) trayStatus.dataset.streaming = String(on);
+    const action = on ? "Stop ■" : recorded ? (reduced.matches ? "Show run →" : "Play run →") : "Transmit →";
+    transmitBtn.dataset.streaming = String(on);
+    transmitBtn.textContent = action;
+    trayStatus.dataset.action = action;
+    speed.disabled = on || reduced.matches;
+    speed.closest("label").hidden = reduced.matches;
   };
 
-  const pushBar = (e) => {
+  const pushBar = ({ e, bits }) => {
     if (!entropyEl) return;
     const bar = document.createElement("span");
-    bar.style.height = `${Math.round(8 + e * 92)}%`;
+    bar.style.height = `${Math.round(recorded ? e * 100 : 8 + e * 92)}%`;
+    if (recorded) bar.title = `${bits.toFixed(3)} bits`;
     if (e >= 0.7) bar.className = "is-spike";
     entropyEl.appendChild(bar);
     while (entropyEl.childElementCount > MAX_BARS) entropyEl.firstElementChild?.remove();
@@ -109,147 +125,213 @@ function mountMind(root) {
 
   const onFrame = (state, api) => {
     const now = performance.now();
-    if (now - lastHud < 100) return;
+    if (offline || (state.phase !== "static" && state.phase === lastPhase && now - lastHud < 100)) return;
     lastHud = now;
-    const label = reduced.matches
-      ? state.phase === "dormant" || state.phase === "decaying"
-        ? "MIND // STATIC"
-        : `${PHASE_LABEL[state.phase]} · STATIC`
-      : PHASE_LABEL[state.phase] || "MIND // DORMANT";
-    if (phaseEl && phaseEl.textContent !== label) phaseEl.textContent = label;
-    if (trayStatus && trayStatus.textContent !== label) trayStatus.textContent = label;
-    if (envEl) envEl.textContent = `E ${state.energy.toFixed(2)} · C ${state.coherence.toFixed(2)} · H ${state.entropy.toFixed(2)}`;
+    lastPhase = state.phase;
+    const label = PHASE_LABEL[state.phase];
+    if (phaseEl.textContent !== label) phaseEl.textContent = label;
+    if (trayStatus.textContent !== label) trayStatus.textContent = label;
+    envEl.textContent = `Energy ${state.energy.toFixed(2)} · Coherence ${state.coherence.toFixed(2)} · Pulse ${state.entropy.toFixed(2)}`;
     tokenTimes = tokenTimes.filter((t) => now - t < 1000);
-    if (rateEl) rateEl.textContent = `TOKENS ${state.tokens} · ${tokenTimes.length.toFixed(1)} TOK/S`;
-    if (countEl) countEl.textContent = `${state.tokens} TOKENS`;
-    if (glyphL) glyphL.textContent = `∇E ${state.energy.toFixed(2)}`;
-    if (glyphT) glyphT.textContent = `t +${((now - mountTime) / 1000).toFixed(1)} s`;
+    const lastToken = currentTrace?.tokens[state.tokens - 1];
+    const elapsed = ((lastToken?.t ?? 0) / 1000).toFixed(2);
+    rateEl.textContent = recorded
+      ? `TOKEN ${state.tokens}/${replay.tokens.length} · t +${elapsed} s${lastToken ? " · " + lastToken.bits.toFixed(3) + " bits" : ""}`
+      : `TOKENS ${state.tokens} · ${tokenTimes.length.toFixed(1)} TOK/S · t +${elapsed} s`;
+    countEl.textContent = state.tokens > MAX_BARS
+      ? `LAST ${MAX_BARS} OF ${state.tokens}`
+      : `${state.tokens} TOKENS`;
     for (const li of lifecycle) li.classList.toggle("is-current", li.dataset.phase === state.phase);
-    const proj = api.projectClusters();
-    proj.forEach((p, i) => {
-      const span = labels[i];
-      if (!span) return;
-      const lx = Math.min(90, Math.max(10, p.x * 100));
-      const ly = Math.min(88, Math.max(12, p.y * 100));
-      span.style.left = `${lx.toFixed(2)}%`;
-      span.style.top = `${ly.toFixed(2)}%`;
-      const text = `C${i + 1} // ${p.weight.toFixed(2)}`;
-      if (span.textContent !== text) span.textContent = text;
-      span.classList.toggle("is-active", p.weight > 0.3);
+    api.projectClusters().forEach(({ weight }, i) => {
+      const text = `C${i + 1} · ${weight.toFixed(2)}`;
+      if (labels[i].textContent !== text) labels[i].textContent = text;
+      labels[i].classList.toggle("is-active", weight > 0.3);
     });
   };
 
-  const snapshot = readHandoff();
+  const showPoster = () => {
+    if (offline) return;
+    offline = true;
+    clearTimeout(introTimer);
+    trace?.cancel({ silent: true });
+    trace = null;
+    setStreaming(false);
+    root.classList.remove("is-mind-live", "is-expanded");
+    fallbackEl.hidden = false;
+    phaseEl.textContent = "MIND // OFFLINE";
+    trayStatus.textContent = "MIND // WEBGL2 UNAVAILABLE";
+    trayStatus.dataset.available = "false";
+    sourceEl.textContent = "STATIC POSTER";
+    form.querySelectorAll("button, textarea, select").forEach((control) => (control.disabled = true));
+    controller.abort();
+  };
+
   const mind = createMind(canvas, {
     quality: "full",
     palette: readThemePalette(),
     snapshot,
     onFrame,
-    onLost: () => {
-      root.classList.remove("is-mind-live");
-      if (fallbackEl) fallbackEl.hidden = false;
-    }
+    onLost: showPoster
   });
-
   if (!mind) {
-    if (fallbackEl) fallbackEl.hidden = false;
-    if (transmitBtn) transmitBtn.disabled = true;
-    if (phaseEl) phaseEl.textContent = "MIND // OFFLINE";
-    if (trayStatus) trayStatus.textContent = "MIND // WEBGL2 UNAVAILABLE";
-    return () => controller.abort();
+    showPoster();
+    return () => {};
   }
   root.classList.add("is-mind-live");
+  trayStatus.dataset.available = "true";
+
+  const showStill = () => {
+    clearTimeout(introTimer);
+    trace?.cancel();
+    trace = null;
+    setStreaming(false);
+    tokenTimes = [];
+    entropyEl.replaceChildren();
+    currentTrace?.tokens.slice(-MAX_BARS).forEach(pushBar);
+    mind.renderStatic({ reduced: true, state: "resolving", trace: currentTrace });
+  };
 
   const syncPlayback = () => {
+    if (offline) return;
+    setStreaming(streaming);
     if (reduced.matches) {
-      clearTimeout(introTimer);
-      if (trace) {
-        trace.cancel();
-        trace = null;
-      }
-      setStreaming(false);
-      mind.stop();
-      mind.renderStatic({ reduced: true, state: "resolving" });
-      if (phaseEl) phaseEl.textContent = "MIND // STATIC";
-      if (trayStatus) trayStatus.textContent = "MIND // STATIC";
-      return;
-    }
-    if (inView && !document.hidden) mind.start();
+      if (mind.getState().phase !== "static") showStill();
+    } else if (inView && !document.hidden) mind.start();
     else mind.stop();
   };
 
-  const transmit = (text) => {
+  // Switching sources or recordings leaves the new selection ready to play.
+  const resetSelection = ({ initial = false } = {}) => {
     clearTimeout(introTimer);
-    if (streaming && trace) {
-      trace.cancel();
-      trace = null;
-      setStreaming(false);
-      if (reduced.matches) mind.renderStatic({ reduced: true, state: "dormant" });
-      return;
+    trace?.cancel({ silent: true });
+    trace = currentTrace = null;
+    tokenTimes = [];
+    entropyEl.replaceChildren();
+    const source = recorded ? "recorded" : "simulated";
+    for (const mode of modes) mode.setAttribute("aria-pressed", String(mode.dataset.mindMode === source));
+    input.hidden = recorded;
+    presetGroup.setAttribute("aria-label", recorded ? "Recorded prompts" : "Sample prompts");
+    $("[data-mind-replay]").hidden = !recorded;
+    $("[data-mind-output]").hidden = !recorded;
+    measured.hidden = !recorded;
+    driverEl.textContent = recorded ? "Recorded" : "Simulated";
+    sourceEl.textContent = recorded ? "QWEN · REPLAY" : "SIMULATED";
+    $("[data-mind-chart-title]").textContent = recorded ? `Entropy · 0–${bitScale} bits` : "Token entropy";
+    for (const button of presets) {
+      if (recorded) button.setAttribute("aria-pressed", String(replays[button.dataset.mindPreset] === replay));
+      else button.removeAttribute("aria-pressed");
     }
-    const prompt = String(text ?? input?.value ?? "").trim() || input?.placeholder || "mind";
-    const t = simulateTrace(prompt);
-    if (entropyEl) entropyEl.replaceChildren();
+    if (recorded) {
+      $("[data-mind-engine]").textContent = replay.engine;
+      $("[data-mind-question]").textContent = replay.input;
+      $("[data-mind-answer]").textContent = replay.answer;
+      $("[data-mind-system]").textContent = replay.system;
+      measured.textContent = `${replay.backend} · ${replay.decode}
+        · ${replay.promptTokens} prompt tokens · ${replay.tokens[0].t.toFixed(1)} ms to first token.
+        Full vocabulary entropy at unit temperature. Timing includes GPU readback. Cluster weights are visual effects.`;
+      const seconds = (replay.tokens.at(-1).t / 1000).toFixed(2);
+      note.textContent = `Recorded locally · ${replay.tokens.length} tokens in ${seconds} s`;
+    } else {
+      note.textContent = simulationNote;
+    }
+    lastHud = -Infinity;
+    setStreaming(false);
+    if (!initial) mind.reset({ reduced: reduced.matches });
+  };
+
+  for (const button of modes) {
+    button.addEventListener("click", () => {
+      const next = button.dataset.mindMode === "recorded";
+      if (next === recorded) return;
+      recorded = next;
+      resetSelection();
+    }, { signal });
+  }
+
+  const runTrace = (next) => {
+    clearTimeout(introTimer);
+    trace?.cancel({ silent: true });
+    currentTrace = next;
+    // Reserve each bar's slot so previous samples stay put as new ones arrive.
+    entropyEl.style.setProperty("--samples", String(Math.min(MAX_BARS, Math.max(1, next.tokens.length))));
     if (reduced.matches) {
-      // Static frames only: crystallize, chart the whole trace at once, then settle.
-      mind.onInput(prompt, { stream: false });
-      mind.renderStatic({ reduced: true, state: "resolving" });
-      t.tokens.forEach((tok) => pushBar(tok.e));
-      if (countEl) countEl.textContent = `${t.tokens.length} TOKENS`;
-      if (phaseEl) phaseEl.textContent = "MIND // STATIC";
-      if (trayStatus) trayStatus.textContent = "MIND // STATIC";
+      showStill();
       return;
     }
+    tokenTimes = [];
+    entropyEl.replaceChildren();
+    lastHud = -Infinity;
     setStreaming(true);
-    trace = playTrace(mind, t, {
+    trace = playTrace(mind, next, {
+      speed: recorded ? Number(speed.value) : 1,
       onToken: (tok) => {
-        tokenTimes.push(performance.now());
-        pushBar(tok.e);
+        if (!recorded) tokenTimes.push(performance.now());
+        pushBar(tok);
       },
       onDone: () => {
         trace = null;
         setStreaming(false);
+        lastHud = -Infinity;
+        // The chart can still be visible while the canvas loop is out of view.
+        onFrame(mind.getState(), mind);
       }
     });
+    onFrame(mind.getState(), mind);
   };
 
-  form?.addEventListener(
-    "submit",
-    (event) => {
+  const transmit = (restart = false) => {
+    if (!restart && streaming && trace) {
+      trace.cancel();
+      trace = null;
+      currentTrace = { ...currentTrace, tokens: currentTrace.tokens.slice(0, mind.getState().tokens) };
+      setStreaming(false);
+      lastHud = -Infinity;
+      onFrame(mind.getState(), mind);
+      return;
+    }
+    runTrace(recorded ? replay : simulateTrace(input.value.trim() || input.placeholder || "mind"));
+    // A preset or the sticky tray can be reached with the field off screen.
+    const rect = stage.getBoundingClientRect();
+    if (rect.top < 60 || rect.bottom > window.innerHeight) {
+      stage.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  };
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    transmit();
+  }, { signal });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
-      transmit(input?.value);
-    },
-    { signal }
-  );
-
-  input?.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        transmit(input.value);
+      transmit();
+    }
+  }, { signal });
+  presets.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = replays[btn.dataset.mindPreset];
+      if (recorded) {
+        if (preset === replay) return;
+        replay = preset;
+        resetSelection();
+        return;
       }
-    },
-    { signal }
-  );
-
-  root.querySelectorAll("[data-mind-preset]").forEach((btn) => {
-    btn.addEventListener(
-      "click",
-      () => {
-        if (input) input.value = btn.dataset.mindPreset || "";
-        if (streaming && trace) {
-          trace.cancel({ silent: true });
-          trace = null;
-          setStreaming(false);
-        }
-        transmit(btn.dataset.mindPreset);
-      },
-      { signal }
-    );
+      input.value = preset.input;
+      transmit(true);
+    }, { signal });
   });
+  document.addEventListener("mind:transmit", () => transmit(), { signal });
 
-  document.addEventListener("mind:transmit", () => transmit(input?.value), { signal });
+  const expand = (enabled) => {
+    root.classList.toggle("is-expanded", enabled);
+    expandBtn.setAttribute("aria-expanded", String(enabled));
+    expandBtn.textContent = enabled ? "Collapse ↙" : "Expand ↗";
+    stage.scrollIntoView({ block: "start", behavior: "instant" });
+  };
+  expandBtn.addEventListener("click", () => expand(!root.classList.contains("is-expanded")), { signal });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && root.classList.contains("is-expanded")) expand(false);
+  }, { signal });
 
   const pointerNorm = (event) => {
     const rect = stage.getBoundingClientRect();
@@ -268,7 +350,7 @@ function mountMind(root) {
   stage?.addEventListener(
     "pointerdown",
     (event) => {
-      if (reduced.matches) return;
+      if (reduced.matches || event.target.closest("button")) return;
       const [nx, ny] = pointerNorm(event);
       mind.poke(nx, ny);
     },
@@ -292,26 +374,11 @@ function mountMind(root) {
   );
   document.addEventListener("astro:after-swap", () => mind.setPalette(readThemePalette()), { signal });
 
+  resetSelection({ initial: true });
+  // Keep the homepage pose during the transition, then replay the selected run once.
+  if (reduced.matches) runTrace(replay);
+  else introTimer = window.setTimeout(() => runTrace(replay), snapshot ? 1400 : 700);
   syncPlayback();
-
-  // Arrive alive: a short intro stream (after the hero handoff decay, if any).
-  if (!reduced.matches) {
-    introTimer = window.setTimeout(() => {
-      if (!streaming) {
-        setStreaming(true);
-        trace = playTrace(mind, simulateTrace("mind // first light", { maxTokens: 56 }), {
-          onToken: (tok) => {
-            tokenTimes.push(performance.now());
-            pushBar(tok.e);
-          },
-          onDone: () => {
-            trace = null;
-            setStreaming(false);
-          }
-        });
-      }
-    }, snapshot ? 1400 : 700);
-  }
 
   return () => {
     clearTimeout(introTimer);

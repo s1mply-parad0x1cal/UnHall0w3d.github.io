@@ -315,8 +315,8 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
           const mindStatus = document.getElementById("mind-tray-status");
           const syncMind = () => {
             statusEl.textContent = (mindStatus?.textContent || "MIND // DORMANT").trim();
-            actionBtn.hidden = false;
-            actionBtn.textContent = mindStatus?.dataset.streaming === "true" ? "Stop ■" : "Transmit →";
+            actionBtn.hidden = mindStatus?.dataset.available !== "true";
+            actionBtn.textContent = mindStatus?.dataset.action || "Transmit →";
           };
           const onMindAction = () => {
             document.dispatchEvent(new CustomEvent("mind:transmit"));

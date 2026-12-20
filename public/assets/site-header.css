@@ -306,6 +306,23 @@
   }
 }
 
+@media (max-width: 22rem) {
+  .noc-actions,
+  .noc-bar .noc-home {
+    gap: 5px;
+  }
+
+  .noc-theme-btn {
+    padding-inline: 5px;
+  }
+
+  .noc-theme-label {
+    max-width: 9ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 @media print {
   .noc-bar {
     display: none;

@@ -164,7 +164,7 @@ const toolboxCards = [
         <div class="af-lab-mini__body">
           <span class="af-lab-mini__idx">EXP // 07 · LATENT SIGNAL · NEW</span>
           <h3>Mind</h3>
-          <p>A language model's working state drawn as interference: dark until a prompt arrives, crystallizing while a simulated token stream plays, then decaying to stillness. Designed by Gemini 4 Neon, built by Claude Opus 5.5.</p>
+          <p>Replay three Qwen3.5-9B runs captured with Paradox Engine or light up the constellations with a simulated prompt.</p>
           <span class="af-bento-card__cta">Launch instrument →</span>
         </div>
       </a>
@@ -386,6 +386,10 @@ const toolboxCards = [
     padding-block: clamp(2rem, 5vw, 3.75rem);
   }
 
+  .af-console-hero__instrument {
+    min-width: 0;
+  }
+
   .af-console-hero__title {
     max-width: 16ch;
     text-wrap: balance;
@@ -511,12 +515,18 @@ const toolboxCards = [
     padding: 1.25rem 1.5rem;
   }
 
+  .af-lab-mini--feature .af-lab-mini__body p {
+    flex: none;
+  }
+
   @media (max-width: 40rem) {
     .af-lab-mini--feature {
       flex-direction: column;
     }
 
     .af-lab-mini--feature .af-lab-mini__art {
+      flex: none;
+      aspect-ratio: 2 / 1;
       border-right: 0;
       border-bottom: 1px solid var(--border-subtle);
     }

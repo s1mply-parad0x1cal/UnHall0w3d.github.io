@@ -22,15 +22,15 @@ const MAX_BUNDLES = 8;
 
 export const QUALITY = {
   lite: {
-    clusterPoints: 30, knn: 2, bundles: 5, threads: 10, samples: 48,
+    clusterPoints: 70, knn: 3, bundles: 6, threads: 15, samples: 48,
     pulses: 18, trail: 3, pulsesPerToken: 1,
-    shells: 3, shellU: 160, shellV: 16, grid: [64, 6],
+    shells: 3, shellU: 160, shellV: 16, grid: [88, 9],
     dprCap: 1.25, fps: 30, dormantFps: 15, bloomLevels: 1, flareNorm: 3
   },
   full: {
     clusterPoints: 150, knn: 3, bundles: 8, threads: 56, samples: 96,
     pulses: 220, trail: 5, pulsesPerToken: 3,
-    shells: 4, shellU: 360, shellV: 40, grid: [150, 15],
+    shells: 4, shellU: 360, shellV: 40, grid: [156, 16],
     dprCap: 1.5, fps: 60, dormantFps: 30, bloomLevels: 2, flareNorm: 18
   }
 };
@@ -178,9 +178,10 @@ function resolvePalette(input = {}) {
   const violet = vivid(parseColor(VIOLET));
   const bg = parseColor(input.bg, "#0B0D10");
   return {
-    cyan,
-    amber,
-    violet,
+    // Preserve theme hues while keeping the field readable against the dark inset.
+    cyan: mix3(cyan, [0.32, 0.81, 0.97], 0.72),
+    amber: mix3(amber, [1, 0.74, 0.48], 0.72),
+    violet: mix3(violet, [0.74, 0.5, 1], 0.72),
     bgIn: mix3(bg, parseColor("#0C121D"), 0.55),
     bgOut: mix3(bg, parseColor("#06090F"), 0.55)
   };
@@ -191,12 +192,12 @@ function resolvePalette(input = {}) {
 /* ------------------------------------------------------------------ */
 
 const CLUSTER_ANCHORS = [
-  [-0.78, 0.6],
-  [0.76, 0.56],
-  [-0.74, -0.58],
-  [0.7, -0.64],
-  [0.96, 0.02],
-  [-0.3, -0.84]
+  [-0.68, 0.50],
+  [0.61, 0.49],
+  [-0.69, -0.64],
+  [0.61, -0.70],
+  [0.72, -0.47],
+  [-0.49, -0.85]
 ];
 const CLUSTER_ROLES = [
   ["cyan", 1],
@@ -235,7 +236,7 @@ function buildLayout(seed) {
         (ny + (rng() - 0.5) * 0.12) * FIT_H * k,
         z
       ],
-      s: [0.5 + rng() * 0.25, 0.34 + rng() * 0.18, 0.45 + rng() * 0.3]
+      s: [0.67 + rng() * 0.22, 0.45 + rng() * 0.2, 0.45 + rng() * 0.3]
     };
   });
 
@@ -244,14 +245,14 @@ function buildLayout(seed) {
     const B = clusters[b].c;
     const dir = rng() < 0.5 ? -1 : 1;
     const angA = Math.atan2(A[1] / 0.62, A[0] / 1.55);
-    const r1 = 0.75 + rng() * 0.45;
-    const r2 = 0.45 + rng() * 0.4;
+    const r1 = 0.26 + rng() * 0.84;
+    const r2 = 0.13 + rng() * 0.71;
     const perp = (P, s) => {
       const len = Math.hypot(P[0], P[1]) || 1;
       return [(-P[1] / len) * s, (P[0] / len) * s, 0];
     };
-    const pA = perp(A, 0.45 * dir);
-    const pB = perp(B, -0.45 * dir);
+    const pA = perp(A, 1.04 * dir);
+    const pB = perp(B, -1.04 * dir);
     const ctrl = [
       A,
       [lerp(A[0], 0, 0.45) + pA[0], lerp(A[1], 0, 0.45) + pA[1], lerp(A[2], 0, 0.5)],
@@ -264,9 +265,9 @@ function buildLayout(seed) {
   });
 
   const shells = SHELL_COLORS.map((colors, i) => ({
-    R0: 0.95 + rng() * 0.5,
-    W: 0.42 + rng() * 0.38,
-    squash: 0.58 + rng() * 0.12,
+    R0: 0.73 + rng() * 0.43,
+    W: 0.52 + rng() * 0.4,
+    squash: 0.89 + rng() * 0.12,
     twist: 1 + Math.floor(rng() * 3),
     k: [2 + Math.floor(rng() * 2), 3 + Math.floor(rng() * 3), 2 + Math.floor(rng() * 3)],
     phase: rng() * TAU,
@@ -368,6 +369,7 @@ precision highp float;
 layout(location=0) in vec2 aUV;
 uniform mat4 uVP;
 uniform mat3 uRot;
+uniform bool uVeil;
 uniform vec4 uP0; // R0, width, squash, twist
 uniform vec4 uP1; // k1, k2, k3, phase
 uniform float uTime, uAmp, uNoise, uEntropy, uHarm;
@@ -390,11 +392,21 @@ vec3 surf(vec2 uv) {
   vec3 radial = normalize(vec3(cos(a) * 1.55, sin(a) * uP0.z, 0.0));
   float tw = uP0.w * 0.5 * a + t * 0.05 + uP1.w;
   vec3 dir = radial * cos(tw) + vec3(0.0, 0.0, 1.0) * sin(tw);
-  float width = uP0.y * (0.55 + 0.45 * sin(uP1.y * a + t * 0.3));
+  float width = uP0.y * (0.71 + 0.28 * sin(uP1.y * a + t * 0.3));
   vec3 p = c + dir * w * width;
   p += field(p * 0.9, t) * uNoise;
   p += dir * uEntropy * 0.1 * sin(a * 11.0 - t * 7.0 + w * 2.0);
-  return uRot * p;
+  p = uRot * p;
+  p.xy *= vec2(1.12, 0.92);
+  p.y += 0.26 * sin(3.1 * p.x + p.z + t * 0.2);
+  p.x += 0.19 * sin(p.z * 3.8 + p.y * 2.0);
+  if (uVeil) {
+    p.xy *= vec2(2.6, 1.85);
+    p.z -= 0.86;
+    p.y += 0.9 * sin(p.x * 1.28 + t * 0.21);
+    p.xy += 0.6 * field(p, t).xy;
+  }
+  return p;
 }
 void main() {
   vec3 p = surf(aUV);
@@ -420,8 +432,8 @@ void main() {
   vec2 gl = abs(fract(g - 0.5) - 0.5) / max(fwidth(g), vec2(1e-4));
   float line = 1.0 - min(min(gl.x, gl.y), 1.0);
   float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.8);
-  float edge = smoothstep(0.0, 0.05, vUV.y) * smoothstep(1.0, 0.95, vUV.y);
-  float a = (line * (0.2 + 0.5 * fres) + 0.022 + 0.07 * fres) * edge;
+  float edge = smoothstep(0.0, 0.05, vUV.y) * (1.0 - smoothstep(0.95, 1.0, vUV.y));
+  float a = (line * (0.081 + 0.245 * fres) + 0.009 + 0.032 * fres) * edge;
   float m = 0.5 + 0.5 * sin(vUV.x * 12.566371 + uTime * 0.07);
   o = vec4(mix(uColA, uColB, m) * a * uGain, 1.0);
 }`;
@@ -444,7 +456,7 @@ void main() {
   vec4 cp = uVP * vec4(p, 1.0);
   gl_Position = cp;
   float tw = 0.75 + 0.25 * sin(uTime * (0.5 + aMeta.y) + aMeta.y * 50.0);
-  vA = (0.22 + 0.6 * uEnergy + 1.3 * w * uEnergy) * tw * uGain;
+  vA = (0.25 + 1.2 * uEnergy + 0.78 * w * uEnergy) * tw * uGain;
   gl_PointSize = max(1.0, aMeta.x * uSizeScale * (1.0 + 0.5 * w * uEnergy) * (7.0 / cp.w));
   vCol = uCol[c];
 }`;
@@ -458,7 +470,7 @@ void main() {
   vec2 d = gl_PointCoord * 2.0 - 1.0;
   float r2 = dot(d, d);
   if (r2 > 1.0) discard;
-  float a = exp(-r2 * 4.5) * 0.55 + exp(-r2 * 28.0) * 1.4;
+  float a = exp(-r2 * 4.5) * 0.18 + exp(-r2 * 36.0) * 2.4;
   o = vec4(vCol * a * vA, 1.0);
 }`;
 
@@ -477,7 +489,7 @@ void main() {
   float w = uW[c];
   vec3 p = aPos;
   gl_Position = uVP * vec4(p, 1.0);
-  vA = (0.02 + 0.07 * uEnergy + 0.26 * w * uEnergy) * uGain;
+  vA = (0.014 + 0.051 * uEnergy + 0.038 * w * uEnergy) * uGain;
   vCol = uCol[c];
 }`;
 
@@ -499,7 +511,7 @@ void main() {
   float d = 1.0 - abs(pr * 2.0 - 1.0);
   float lit = 1.0 - smoothstep(uFront[b] - 0.18, uFront[b], d);
   float wave = 0.6 + 0.4 * sin(pr * 42.0 - uTime * 2.6 + aInfo.z * 6.2831853);
-  vA = (0.012 + uAct[b] * lit * (0.16 + 0.14 * d) * wave * (0.4 + 0.6 * uEnergy)) * uGain;
+  vA = (0.012 + uAct[b] * lit * (0.063 + 0.035 * d) * wave * (0.4 + 0.6 * uEnergy)) * uGain;
   vCol = mix(uColA[b], uColB[b], pr);
   vec3 p = aPos + vec3(0.0, sin(uTime * 0.3 + aInfo.z * 20.0) * 0.02 * d, 0.0);
   gl_Position = uVP * vec4(p, 1.0);
@@ -609,7 +621,7 @@ void main() {
   vec3 s = texture(uScene, vUv).rgb * uExposure + texture(uBloom1, vUv).rgb * uB1 + texture(uBloom2, vUv).rgb * uB2;
   vec2 q = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
   vec3 bg = mix(uBgIn, uBgOut, smoothstep(0.0, 1.1, length(q)));
-  vec3 col = bg + aces(s);
+  vec3 col = bg + pow(aces(s), vec3(0.76)) + vec3(0.04, 0.082, 0.12) * exp(-dot(q, q) * 7.5);
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   o = vec4(col + (n - 0.5) / 255.0, 1.0);
 }`;
@@ -728,17 +740,23 @@ export function createMind(canvas, options = {}) {
       uv[k++] = j / V;
     }
   }
-  const idx = new Uint16Array(U * V * 6);
-  for (let j = 0, k = 0; j < V; j++) {
-    for (let i = 0; i < U; i++) {
-      const a = j * (U + 1) + i;
-      const b = a + U + 1;
-      idx[k++] = a; idx[k++] = b; idx[k++] = a + 1;
-      idx[k++] = a + 1; idx[k++] = b; idx[k++] = b + 1;
+  // The outer folds use every second vertex of the same grid (one quarter
+  // of the triangles). Both index ranges share the shell VAO and UV buffer.
+  const shellCount = U * V * 6;
+  const veilCount = shellCount / 4;
+  const idx = new Uint16Array(shellCount + veilCount);
+  let index = 0;
+  for (const stride of [1, 2]) {
+    for (let j = 0; j < V; j += stride) {
+      for (let i = 0; i < U; i += stride) {
+        const a = j * (U + 1) + i;
+        const b = a + stride * (U + 1);
+        idx[index++] = a; idx[index++] = b; idx[index++] = a + stride;
+        idx[index++] = a + stride; idx[index++] = b; idx[index++] = b + stride;
+      }
     }
   }
   const shellMesh = makeVao(gl, [{ loc: 0, size: 2, data: uv }], idx);
-  const shellCount = idx.length;
 
   /* ---------------- geometry: constellations ---------------- */
   const P = q.clusterPoints;
@@ -756,7 +774,7 @@ export function createMind(canvas, options = {}) {
       ptPos[n * 3] = cl.c[0] + gauss(rng) * cl.s[0] * 0.72;
       ptPos[n * 3 + 1] = cl.c[1] + gauss(rng) * cl.s[1] * 0.72;
       ptPos[n * 3 + 2] = cl.c[2] + gauss(rng) * cl.s[2] * 0.72;
-      ptMeta[n * 2] = 1.6 + 7.2 * Math.pow(r, 4);
+      ptMeta[n * 2] = (tier === "lite" ? 1.4 : 1) * (2.25 + 7.6 * Math.pow(r, 3.9));
       ptMeta[n * 2 + 1] = rng();
       ptCl[n] = ci;
     }
@@ -811,7 +829,7 @@ export function createMind(canvas, options = {}) {
     for (let t = 0; t < q.threads; t++) {
       const oA = [gauss(rng) * A.s[0] * 0.7, gauss(rng) * A.s[1] * 0.7, gauss(rng) * A.s[2] * 0.7];
       const oB = [gauss(rng) * B.s[0] * 0.7, gauss(rng) * B.s[1] * 0.7, gauss(rng) * B.s[2] * 0.7];
-      const oC = [gauss(rng) * 0.06, gauss(rng) * 0.06, gauss(rng) * 0.06];
+      const oC = [gauss(rng) * 0.13, gauss(rng) * 0.14, gauss(rng) * 0.12];
       const ph = rng() * TAU;
       const pts = new Float32Array(S * 3);
       for (let s = 0; s < S; s++) {
@@ -921,18 +939,16 @@ export function createMind(canvas, options = {}) {
       }
       return true;
     };
-    if (!buildAll() && floatTargets) {
+    if (buildAll()) return;
+    if (floatTargets) {
       floatTargets = false;
       for (const key of Object.keys(targets)) {
         freeTarget(targets[key]);
         targets[key] = null;
       }
-      if (!buildAll()) {
-        lost = true;
-        stop();
-        onLost?.();
-      }
+      if (buildAll()) return;
     }
+    onContextLost();
   }
 
   /* ---------------- state ---------------- */
@@ -1063,14 +1079,22 @@ export function createMind(canvas, options = {}) {
   const api = {
     quality: tier,
     seed,
+    reset({ reduced = false } = {}) {
+      tokens = 0;
+      streaming = false;
+      pokeTimer = 0;
+      phase = "dormant";
+      activeClusters.clear();
+      renderStatic({ reduced, state: "dormant", time });
+    },
     onInput(text = "", { stream = true, strength = 1 } = {}) {
+      tokens = 0;
       streaming = stream;
       pokeTimer = 0;
       phase = "ingesting";
       activate(chooseClusters(text), strength);
       energy.target = 0.55 * strength;
       coherence.target = 0.35;
-      if (reducedStatic) api.renderStatic({ reduced: true, state: "resolving" });
     },
     onToken(e = 0.5) {
       if (phase === "dormant" || phase === "decaying") api.onInput("", { stream: streaming });
@@ -1085,7 +1109,6 @@ export function createMind(canvas, options = {}) {
       pokeTimer = 0;
       if (phase !== "dormant") phase = "decaying";
       beginDecay();
-      if (reducedStatic) api.renderStatic({ reduced: true, state: "dormant" });
     },
     poke(nx, ny) {
       pointerTarget = [clamp(nx, -1, 1), clamp(ny, -1, 1)];
@@ -1230,6 +1253,7 @@ export function createMind(canvas, options = {}) {
   const tmp = [0, 0, 0];
 
   function resize() {
+    if (lost || destroyed) return;
     const rect = canvas.getBoundingClientRect();
     cssW = Math.max(1, rect.width);
     cssH = Math.max(1, rect.height);
@@ -1295,7 +1319,7 @@ export function createMind(canvas, options = {}) {
       gl.uniform1f(pr.u("uEntropy"), entropy);
       gl.uniform1f(pr.u("uHarm"), harm);
       gl.uniform2f(pr.u("uGrid"), q.grid[0], q.grid[1]);
-      gl.uniform1f(pr.u("uGain"), (0.1 + 0.95 * E) * gainScale * (tier === "lite" ? 1.15 : 1));
+      const shellGain = (0.21 + 0.76 * E) * gainScale * (tier === "lite" ? 1.1 : 1);
       gl.bindVertexArray(shellMesh.vao);
       for (let s = 0; s < q.shells; s++) {
         const sh = layout.shells[s];
@@ -1305,7 +1329,14 @@ export function createMind(canvas, options = {}) {
         gl.uniform4f(pr.u("uP1"), sh.k[0], sh.k[1], sh.k[2], sh.phase);
         gl.uniform3fv(pr.u("uColA"), palette[sh.colors[0]]);
         gl.uniform3fv(pr.u("uColB"), palette[sh.colors[1]]);
+        gl.uniform1i(pr.u("uVeil"), 0);
+        gl.uniform1f(pr.u("uGain"), shellGain);
         gl.drawElements(gl.TRIANGLES, shellCount, gl.UNSIGNED_SHORT, 0);
+        if (quality >= 0.8) {
+          gl.uniform1i(pr.u("uVeil"), 1);
+          gl.uniform1f(pr.u("uGain"), shellGain * 0.155);
+          gl.drawElements(gl.TRIANGLES, veilCount, gl.UNSIGNED_SHORT, shellCount * Uint16Array.BYTES_PER_ELEMENT);
+        }
       }
     }
 
@@ -1375,11 +1406,11 @@ export function createMind(canvas, options = {}) {
           samplePos(p.th, tt, tmp);
           for (let c = 0; c < 3; c++) pc[c] = lerp(bA[c], bB[c], tt) * 0.75 + 0.3;
           const fade = 1 - k / (q.trail + 1);
-          put(tmp[0], tmp[1], tmp[2], pc, (k === 0 ? 1.25 : 0.55) * fade * fade * gainScale, k === 0 ? 7.5 : 5);
+          put(tmp[0], tmp[1], tmp[2], pc, (k === 0 ? 0.67 : 0.25) * fade * fade * gainScale, k === 0 ? 5.2 : 4);
         }
       }
       if (flare > 0.01) {
-        put(0, 0, 0, [1, 0.93, 0.8], flare * 0.75 * gainScale, 10 + 34 * flare);
+        put(0, 0, 0, [1, 0.93, 0.8], flare * 0.11 * gainScale, 14 + 66 * flare);
       }
       if (n) {
         const pr = progs.spark;
@@ -1430,7 +1461,7 @@ export function createMind(canvas, options = {}) {
     pass(progs.bright, targets.b1, (pr) => {
       bindTex(pr, "uTex", 0, sc.tex);
       gl.uniform2f(pr.u("uTexel"), 0.5 / sc.w, 0.5 / sc.h);
-      gl.uniform1f(pr.u("uThresh"), floatTargets ? 0.55 : 0.4);
+      gl.uniform1f(pr.u("uThresh"), floatTargets ? 0.35 : 0.3);
     });
     blur(targets.b1, targets.b1t);
     if (targets.b2) {
@@ -1445,7 +1476,7 @@ export function createMind(canvas, options = {}) {
       bindTex(pr, "uScene", 0, sc.tex);
       bindTex(pr, "uBloom1", 1, targets.b1.tex);
       bindTex(pr, "uBloom2", 2, (targets.b2 || targets.b1).tex);
-      gl.uniform1f(pr.u("uB1"), 0.85);
+      gl.uniform1f(pr.u("uB1"), 1.3);
       gl.uniform1f(pr.u("uB2"), targets.b2 ? 0.7 : 0);
       gl.uniform1f(pr.u("uExposure"), floatTargets ? 1.05 : 1.6);
       gl.uniform3fv(pr.u("uBgIn"), palette.bgIn);
@@ -1465,6 +1496,17 @@ export function createMind(canvas, options = {}) {
   function renderStatic(opts = {}) {
     if (lost || destroyed) return;
     reducedStatic = Boolean(opts.reduced);
+    if (reducedStatic) {
+      stop();
+      streaming = false;
+      pokeTimer = 0;
+      phase = "static";
+      // A static trace is complete even though no token timers ran.
+      if (opts.trace) {
+        tokens = opts.trace.tokens.length;
+        activate(chooseClusters(opts.trace.input), 1);
+      }
+    }
     const crystallized = opts.state ?? (phase === "dormant" ? (opts.reduced ? "dormant" : "resolving") : "resolving");
     const saved = { time };
     time = opts.time ?? 12.4;
@@ -1539,7 +1581,13 @@ export function createMind(canvas, options = {}) {
   }
   function start() {
     if (running || lost || destroyed) return;
-    reducedStatic = false;
+    if (reducedStatic) {
+      // Discard the frozen pose, retaining the last run's count.
+      reducedStatic = false;
+      phase = "dormant";
+      activeClusters.clear();
+      renderStatic({ state: "dormant", time });
+    }
     running = true;
     last = performance.now();
     rafId = requestAnimationFrame(tick);
@@ -1580,19 +1628,16 @@ export function createMind(canvas, options = {}) {
   }
 
   resize();
+  if (lost) {
+    destroy();
+    return null;
+  }
   return api;
 }
 
 /* ------------------------------------------------------------------ */
-/* Token traces (simulated now, recorded later)                        */
-/* ------------------------------------------------------------------ */
-
-/*
- * Trace format (shared by the simulator and future recorded runs):
- * { version: 1, source: "simulated" | "recorded", label, input,
- *   tokens: [{ t: <ms since submit>, e: <0..1 entropy proxy> }, ...] }
- * Swapping the simulator for a captured local decode is a data change only.
- */
+/* Both sources use milliseconds from the start of the run (t) and a
+ * normalized entropy signal (e). Recorded samples also retain raw bits. */
 export function simulateTrace(text, { maxTokens = 140, rate = 44 } = {}) {
   const input = String(text ?? "").slice(0, 400);
   const h = hashStr(input || "mind");
