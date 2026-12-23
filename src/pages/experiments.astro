@@ -65,6 +65,15 @@ const experiments = [
       "Replay three Qwen3.5-9B runs captured with Paradox Engine or simulate a stream from your own prompt. Token timing and entropy shape the pulses of light between six constellations. Designed by Gemini 4 Neon, built by Claude Opus 5.5.",
     tags: ["WebGL2", "GLSL", "Model Replay"],
     visual: "mind"
+  },
+  {
+    index: "EXP // 08",
+    slug: "blood-arcade",
+    name: "Blood Arcade",
+    brief:
+      "Learn Anomaly's pre-alpha Blood 0.0.19 language by breaking six small systems models—double-sold tickets, mid-write power loss, open-door elevator motion, traffic conflicts, a million-particle kernel, and offline fallback—backed by 6 KB of zero-import Blood-compiled WebAssembly and exact source code. Built with GPT-6.3 Astra.",
+    tags: ["Blood 0.0.19", "WebAssembly", "Testing & Effects"],
+    visual: "blood-arcade"
   }
 ] as const;
 ---
@@ -73,7 +82,7 @@ const experiments = [
   pagefindBody
   mainClass="af-lab-hub"
   title="The Signal Lab — Experiments"
-  description="Interactive browser instruments from NOC Thoughts: Local LLM Observatory, Kestrel Sound, Aftertone, Fold Register, Verifier Gate, Anatomy of a PDX, and Mind."
+  description="Interactive browser instruments from NOC Thoughts: Local LLM Observatory, Kestrel Sound, Aftertone, Fold Register, Verifier Gate, Anatomy of a PDX, Mind, and Blood Arcade."
 >
   <header class="af-lab-hero">
     <p class="af-eyebrow"><span>THE SIGNAL LAB</span> // INTERACTIVE INSTRUMENTS</p>
@@ -253,6 +262,17 @@ const experiments = [
               src="/assets/images/mind-poster.webp"
               width="1040"
               height="520"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+
+          {exp.visual === "blood-arcade" && (
+            <img
+              src="/assets/images/experiments/blood-arcade.webp"
+              width="1200"
+              height="630"
               alt=""
               loading="lazy"
               decoding="async"

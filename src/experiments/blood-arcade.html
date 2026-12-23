@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0E1013">
+  <title>Blood Arcade — NOC Thoughts</title>
+  <meta name="description" content="Learn Blood 0.0.19 (pre-alpha) by breaking things: six interactive bug-hunting experiments backed by 6 KB of zero-import Blood-compiled WebAssembly and exact source code.">
+  <link rel="canonical" href="https://nocthoughts.com/experiments/blood-arcade.html">
+  <link rel="stylesheet" href="/assets/site-header.css">
+  <link rel="stylesheet" href="/assets/experiment-theme.css">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" sizes="any" data-site-icon />
+  <script src="/assets/site-theme.js"></script>
+  <style>
+    /* ==========================================================================
+       EXP // 08 — Blood Arcade (Scoped Aftertone Telemetry Stylesheet)
+       Built with GPT-6.3 Astra · Blood 0.0.19 (pre-alpha) by Anomaly · MIT
+       ========================================================================== */
+
+    [data-exp-slug="blood-arcade"] {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+    }
+
+    #blood-arcade {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 clamp(1rem, 3vw, 2rem) 3rem;
+      color: var(--text-primary);
+    }
+
+    #blood-arcade *,
+    #blood-arcade *::before,
+    #blood-arcade *::after {
+      box-sizing: border-box;
+    }
+
+    :where(#blood-arcade a) {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :where(#blood-arcade button, #blood-arcade input) {
+      font: inherit;
+      color: inherit;
+    }
+
+    :where(#blood-arcade button, #blood-arcade input[type="range"]) {
+      cursor: pointer;
+    }
+
+    #blood-arcade button:focus-visible,
+    #blood-arcade a:focus-visible,
+    #blood-arcade summary:focus-visible,
+    #blood-arcade input:focus-visible,
+    #blood-arcade pre:focus-visible {
+      outline: 2px solid var(--accent-signal);
+      outline-offset: 2px;
+    }
+
+    #blood-arcade canvas {
+      display: block;
+      image-rendering: pixelated;
+      max-width: 100%;
+    }
+
+    /* Hero Strip */
+    .ba-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding: clamp(1.5rem, 3vw, 2.5rem) 0 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ba-hero__copy {
+      max-width: 66ch;
+    }
+
+    .ba-eyebrow {
+      margin: 0 0 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .ba-eyebrow span {
+      color: var(--accent-signal-ink);
+    }
+
+    .ba-hero h1 {
+      margin: 0 0 0.6rem;
+      font-family: var(--font-display);
+      font-size: clamp(2.15rem, 4.8vw, 3.35rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.04;
+    }
+
+    .ba-lede {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 1.03rem;
+      line-height: 1.7;
+    }
+
+    .ba-credit {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      margin: 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+    }
+
+    .ba-credit > div {
+      padding: 0.55rem 0.85rem;
+    }
+
+    .ba-credit > div + div {
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .ba-credit dt {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .ba-credit dd {
+      margin: 0.15rem 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* Arcade Status Bar */
+    .ba-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      margin-top: 1.25rem;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+
+    .ba-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .ba-brand:hover {
+      color: var(--accent-signal-ink);
+    }
+
+    .ba-drop {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .ba-progress {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .ba-meter {
+      display: flex;
+      gap: 4px;
+    }
+
+    .ba-meter i {
+      display: block;
+      width: 16px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--border-strong);
+      transform: skew(-12deg);
+    }
+
+    .ba-meter i.is-done {
+      background: var(--accent-verified);
+    }
+
+    .ba-reset {
+      padding: 0.3rem 0.6rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    .ba-reset:hover:not(:disabled) {
+      border-color: var(--accent-signal);
+      color: var(--text-primary);
+    }
+
+    .ba-reset[data-confirm="true"] {
+      border-color: var(--accent-danger);
+      background: var(--accent-danger-soft);
+      color: var(--accent-danger-ink);
+    }
+
+    .ba-reset:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Home Banner & Selector Cards */
+    .ba-banner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 1.25rem;
+      padding: clamp(1.25rem, 2.5vw, 1.85rem) 1rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-code);
+      color: #ECEEF2;
+    }
+
+    .ba-logo-stage {
+      width: min(620px, 100%);
+    }
+
+    .ba-logo-canvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 159 / 18;
+    }
+
+    .ba-banner__sub {
+      margin: 0.85rem 0 0;
+      max-width: 62ch;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: #C4C9D4;
+    }
+
+    .ba-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .ba-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      overflow: hidden;
+      transition: border-color 160ms ease, transform 160ms ease;
+    }
+
+    .ba-card:hover,
+    .ba-card:focus-visible {
+      border-color: var(--accent-signal);
+      transform: translateY(-2px);
+    }
+
+    .ba-card__art {
+      position: relative;
+      background: var(--bg-code);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ba-card__art canvas {
+      width: 100%;
+      aspect-ratio: 224 / 96;
+    }
+
+    .ba-tag {
+      position: absolute;
+      left: 0.65rem;
+      top: 0.65rem;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid rgba(236, 238, 242, 0.26);
+      border-radius: var(--radius-sm);
+      background: rgba(11, 13, 16, 0.88);
+      color: #ECEEF2;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .ba-tag.is-done {
+      border-color: #38C6B8;
+      color: #38C6B8;
+    }
+
+    .ba-card__body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.95rem 1.05rem 1.05rem;
+    }
+
+    .ba-card__body .ba-eyebrow {
+      margin-bottom: 0.25rem;
+      color: var(--accent-signal-ink);
+    }
+
+    .ba-card__body h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .ba-arrow {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: var(--accent-signal-ink);
+      flex-shrink: 0;
+    }
+
+    /* Challenge View */
+    .ba-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 1.25rem 0 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .ba-nav a {
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+    }
+
+    .ba-nav a:hover {
+      color: var(--accent-signal-ink);
+    }
+
+    .ba-lab-head {
+      margin-bottom: 1.2rem;
+    }
+
+    .ba-lab-head .ba-eyebrow {
+      color: var(--accent-signal-ink);
+    }
+
+    .ba-lab-title {
+      margin: 0 0 0.5rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.6vw, 2.45rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+    }
+
+    .ba-problem {
+      margin: 0;
+      max-width: 72ch;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .ba-lab {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .ba-panel {
+      min-width: 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .ba-scene {
+      width: 100%;
+      aspect-ratio: 224 / 96;
+      background: var(--bg-code);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ba-status {
+      padding: 1rem 1.15rem 1.15rem;
+    }
+
+    .ba-readout {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent-signal-ink);
+    }
+
+    .ba-message {
+      margin: 0.4rem 0 0;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .ba-extra {
+      margin-top: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .ba-timing {
+      position: relative;
+      height: 38px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-code);
+      overflow: hidden;
+    }
+
+    .ba-timing div {
+      position: absolute;
+      height: 12px;
+      border-radius: 2px;
+    }
+
+    .ba-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.15rem;
+    }
+
+    .ba-range {
+      display: block;
+    }
+
+    .ba-range__top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .ba-range output {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-signal-ink);
+    }
+
+    .ba-range input[type="range"] {
+      width: 100%;
+      margin: 0.5rem 0 0;
+      accent-color: var(--accent-signal);
+    }
+
+    .ba-control-name {
+      margin-bottom: 0.45rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .ba-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .ba-btn,
+    .ba-choice {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+    }
+
+    .ba-choice {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .ba-btn:hover,
+    .ba-choice:hover {
+      border-color: var(--accent-signal);
+    }
+
+    .ba-choice[aria-pressed="true"] {
+      border-color: var(--accent-signal);
+      background: var(--accent-signal);
+      color: var(--text-on-signal);
+    }
+
+    .ba-goal {
+      margin-top: auto;
+      padding: 0.85rem 0.95rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .ba-goal b {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-signal-ink);
+    }
+
+    .ba-goal.is-done {
+      border-color: var(--accent-verified);
+      background: var(--accent-verified-soft);
+      color: var(--text-primary);
+    }
+
+    .ba-goal.is-done b {
+      color: var(--accent-verified-ink);
+    }
+
+    /* Source Drawer */
+    .ba-details {
+      margin-top: 1.25rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .ba-details summary {
+      cursor: pointer;
+      padding: 0.9rem 1.15rem;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .ba-details summary code {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--accent-verified-ink);
+    }
+
+    .ba-details p {
+      margin: 0;
+      padding: 0 1.15rem 1rem;
+      max-width: 82ch;
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      line-height: 1.65;
+    }
+
+    .ba-details pre {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-code);
+      color: #ECEEF2;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.65;
+      overflow: auto;
+      max-height: 520px;
+      tab-size: 4;
+    }
+
+    .ba-tok-kw { color: #F28B8B; }
+    .ba-tok-comment { color: #9CA3AF; }
+    .ba-tok-str { color: #56F2D0; }
+
+    /* Footer & Attribution */
+    .ba-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .ba-footer a {
+      color: var(--accent-signal-ink);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+    }
+
+    .ba-footnote {
+      margin: 0.85rem 0 0;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .ba-error {
+      margin: 1.25rem 0;
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--accent-danger);
+      border-radius: var(--radius-md);
+      background: var(--accent-danger-soft);
+      color: var(--accent-danger-ink);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 960px) {
+      .ba-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .ba-lab {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .ba-cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .ba-credit {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+      }
+
+      .ba-meter {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ba-card,
+      .ba-btn,
+      .ba-choice,
+      .ba-reset {
+        transition: none;
+      }
+
+      .ba-card:hover,
+      .ba-card:focus-visible {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SITE_HEADER -->
+  <div id="blood-arcade" data-blood-arcade>
+    <header class="ba-hero">
+      <div class="ba-hero__copy">
+        <p class="ba-eyebrow">EXP // 08 · <span>BLOOD 0.0.19 PRE-ALPHA</span></p>
+        <h1>Blood Arcade</h1>
+        <p class="ba-lede">Six playable systems bugs compiled directly from Anomaly's pre-alpha Blood language into 6 KB of zero-import WebAssembly. Trigger each failure, flip the Blood guard or model fix, and read the exact source compiled into the module.</p>
+      </div>
+      <dl class="ba-credit">
+        <div><dt>Runtime</dt><dd>Blood 0.0.19 WASM</dd></div>
+        <div><dt>Built With</dt><dd>GPT-6.3 Astra</dd></div>
+        <div><dt>License</dt><dd>MIT</dd></div>
+      </dl>
+    </header>
+
+    <div class="ba-bar">
+      <a class="ba-brand" href="#home">
+        <canvas class="ba-drop" data-ba-drop width="16" height="16" aria-hidden="true"></canvas>
+        <span>Blood Arcade</span>
+      </a>
+      <div class="ba-progress">
+        <div class="ba-meter" data-ba-meter aria-hidden="true"></div>
+        <span data-ba-score>0 / 6 cleared</span>
+        <button type="button" class="ba-reset" data-ba-reset disabled>Reset progress</button>
+      </div>
+    </div>
+
+    <div data-ba-app>
+      <noscript>
+        <p class="ba-error">Blood Arcade needs JavaScript and WebAssembly enabled to execute the compiled Blood 0.0.19 module.</p>
+      </noscript>
+    </div>
+
+    <div class="ba-footer">
+      <span>Built with GPT-6.3 Astra · Blood 0.0.19 (pre-alpha) by Anomaly · MIT</span>
+      <a href="https://github.com/anomalyco/blood/tree/v0.0.19/docs/guide" target="_blank" rel="noopener">Blood 0.0.19 guide ↗</a>
+    </div>
+    <p class="ba-footnote">
+      LOCAL INSTRUMENT // Runs a 6,028-byte, zero-import WebAssembly module compiled from Blood 0.0.19 entirely offline in this tab—zero network requests. Models are intentionally small and explicit; particle frame timings exclude JavaScript canvas rendering and are not a comparative benchmark. Blood is pre-alpha and syntax or APIs may change. Both the Blood Arcade code and embedded Blood runtime are MIT licensed.
+      <span id="ba-tray-status" hidden>BLOOD ARCADE // 0 OF 6 CLEARED</span>
+    </p>
+  </div>
+
+  <script type="module" src="/assets/blood-arcade/app.mjs"></script>
+</body>
+</html>

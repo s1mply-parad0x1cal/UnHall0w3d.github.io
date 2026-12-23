@@ -311,6 +311,26 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
           watch(spec, syncVg);
           watch(gen, syncVg);
           syncVg();
+        } else if (slug === "blood-arcade") {
+          const baStatus = document.getElementById("ba-tray-status");
+          const syncBa = () => {
+            statusEl.textContent = (baStatus?.textContent || "BLOOD ARCADE // 0 OF 6 CLEARED").trim();
+            const label = baStatus?.dataset.actionLabel;
+            actionBtn.hidden = !label;
+            if (label) actionBtn.textContent = label;
+          };
+          const onBaAction = () => {
+            document.dispatchEvent(new CustomEvent("ba:tray-action"));
+          };
+          actionBtn.addEventListener("click", onBaAction);
+          watch(baStatus, syncBa);
+          syncBa();
+
+          cleanupExpTray = () => {
+            actionBtn.removeEventListener("click", onBaAction);
+            observers.forEach((o) => o.disconnect());
+          };
+          return;
         } else if (slug === "mind") {
           const mindStatus = document.getElementById("mind-tray-status");
           const syncMind = () => {
