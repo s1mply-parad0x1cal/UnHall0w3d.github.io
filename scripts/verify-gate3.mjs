@@ -94,6 +94,15 @@ if (!/data-signal-scope[^>]*data-active-tab="mind"/.test(indexHtml)) {
 if (/<script[^>]+src="\/assets\/mind\/mind-engine\.mjs"/.test(indexHtml)) {
   failures.push("Homepage must lazy-load the Mind engine, not reference it as a blocking script");
 }
+// Blood Arcade (EXP // 08): compiled Blood 0.0.19 WASM experiment assets
+for (const asset of [
+  "assets/images/experiments/blood-arcade.webp",
+  "assets/blood-arcade/app.mjs",
+  "assets/blood-arcade/bundle-data.mjs",
+  "experiments/blood-arcade.html"
+]) {
+  if (!fs.existsSync(path.join(DIST, asset))) failures.push(`Missing dist/${asset}`);
+}
 for (const file of distFiles.filter((f) => f.endsWith(".html"))) {
   const html = fs.readFileSync(file, "utf8");
   if (html.includes("Artwork unavailable") || html.includes("<chippy-pet")) {

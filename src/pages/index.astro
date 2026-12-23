@@ -149,9 +149,28 @@ const toolboxCards = [
       <a class="af-section-link" href="/experiments.html">Open Signal Lab →</a>
     </header>
 
-    <div class="af-lab-grid">
-      <a class="af-lab-mini af-lab-mini--feature" href="/experiments/mind.html">
-        <div class="af-lab-mini__art" aria-hidden="true">
+    <div class="af-lab-featured">
+      <a class="af-lab-mini af-lab-mini--spotlight" href="/experiments/blood-arcade.html">
+        <div class="af-lab-mini__art af-lab-mini__art--media" aria-hidden="true">
+          <img
+            src="/assets/images/experiments/blood-arcade.webp"
+            width="1200"
+            height="630"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="af-lab-mini__body">
+          <span class="af-lab-mini__idx">EXP // 08 · BLOOD 0.0.19 WASM · NEW</span>
+          <h3>Blood Arcade</h3>
+          <p>Break six small systems models compiled from Anomaly's pre-alpha Blood language into 6 KB of zero-import WebAssembly, and inspect the exact .blood source.</p>
+          <span class="af-bento-card__cta">Launch instrument →</span>
+        </div>
+      </a>
+
+      <a class="af-lab-mini af-lab-mini--spotlight" href="/experiments/mind.html">
+        <div class="af-lab-mini__art af-lab-mini__art--media" aria-hidden="true">
           <img
             src="/assets/images/mind-poster.webp"
             width="1040"
@@ -162,12 +181,15 @@ const toolboxCards = [
           />
         </div>
         <div class="af-lab-mini__body">
-          <span class="af-lab-mini__idx">EXP // 07 · LATENT SIGNAL · NEW</span>
+          <span class="af-lab-mini__idx">EXP // 07 · LATENT SIGNAL</span>
           <h3>Mind</h3>
           <p>Replay three Qwen3.5-9B runs captured with Paradox Engine or light up the constellations with a simulated prompt.</p>
           <span class="af-bento-card__cta">Launch instrument →</span>
         </div>
       </a>
+    </div>
+
+    <div class="af-lab-grid">
 
       <a class="af-lab-mini" href="/experiments/observatory.html">
         <div class="af-lab-mini__art af-lab-mini__art--obs" aria-hidden="true">
@@ -491,44 +513,28 @@ const toolboxCards = [
     border-color: var(--accent-verified);
   }
 
-  .af-lab-mini--feature {
-    grid-column: 1 / -1;
-    flex-direction: row;
+  .af-lab-featured {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
   }
 
-  .af-lab-mini--feature .af-lab-mini__art {
-    flex: 0 0 52%;
-    border-bottom: 0;
-    border-right: 1px solid var(--border-subtle);
-  }
-
-  .af-lab-mini--feature .af-lab-mini__art img {
+  .af-lab-mini__art--media img {
     display: block;
     width: 100%;
-    height: 100%;
-    aspect-ratio: 2 / 1;
+    height: auto;
+    aspect-ratio: 1200 / 630;
     object-fit: cover;
   }
 
-  .af-lab-mini--feature .af-lab-mini__body {
-    justify-content: center;
-    padding: 1.25rem 1.5rem;
+  .af-lab-mini--spotlight .af-lab-mini__body {
+    padding: 1.15rem 1.25rem 1.25rem;
   }
 
-  .af-lab-mini--feature .af-lab-mini__body p {
-    flex: none;
-  }
-
-  @media (max-width: 40rem) {
-    .af-lab-mini--feature {
-      flex-direction: column;
-    }
-
-    .af-lab-mini--feature .af-lab-mini__art {
-      flex: none;
-      aspect-ratio: 2 / 1;
-      border-right: 0;
-      border-bottom: 1px solid var(--border-subtle);
+  @media (max-width: 52rem) {
+    .af-lab-featured {
+      grid-template-columns: 1fr;
     }
   }
 
