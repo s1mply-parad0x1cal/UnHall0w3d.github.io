@@ -94,7 +94,7 @@ if (!/data-signal-scope[^>]*data-active-tab="mind"/.test(indexHtml)) {
 if (/<script[^>]+src="\/assets\/mind\/mind-engine\.mjs"/.test(indexHtml)) {
   failures.push("Homepage must lazy-load the Mind engine, not reference it as a blocking script");
 }
-// Blood Arcade (EXP // 08): compiled Blood 0.0.19 WASM experiment assets
+// Blood Arcade (EXP // 08): compiled Blood 0.0.26 WASM experiment assets
 for (const asset of [
   "assets/images/experiments/blood-arcade.webp",
   "assets/blood-arcade/app.mjs",

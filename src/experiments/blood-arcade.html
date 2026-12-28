@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0E1013">
   <title>Blood Arcade — NOC Thoughts</title>
-  <meta name="description" content="Learn Blood 0.0.19 (pre-alpha) by breaking things: six interactive bug-hunting experiments backed by 6 KB of zero-import Blood-compiled WebAssembly and exact source code.">
+  <meta name="description" content="Learn Blood 0.0.26 (pre-alpha) by breaking things: six interactive bug-hunting experiments backed by 4.8 KB of zero-import Blood-compiled WebAssembly and exact source code.">
   <link rel="canonical" href="https://nocthoughts.com/experiments/blood-arcade.html">
   <link rel="stylesheet" href="/assets/site-header.css">
   <link rel="stylesheet" href="/assets/experiment-theme.css">
@@ -14,7 +14,7 @@
   <style>
     /* ==========================================================================
        EXP // 08 — Blood Arcade (Scoped Aftertone Telemetry Stylesheet)
-       Built with GPT-6.3 Astra · Blood 0.0.19 (pre-alpha) by Anomaly · MIT
+       Built with GPT-6.3 Astra · Blood 0.0.26 (pre-alpha) by Anomaly · MIT
        ========================================================================== */
 
     [data-exp-slug="blood-arcade"] {
@@ -158,6 +158,13 @@
       background: var(--bg-surface);
     }
 
+    .ba-bar__left {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.7rem;
+    }
+
     .ba-brand {
       display: inline-flex;
       align-items: center;
@@ -171,6 +178,29 @@
     }
 
     .ba-brand:hover {
+      color: var(--accent-signal-ink);
+    }
+
+    .ba-ver-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.55rem;
+      border: 1px solid var(--accent-verified);
+      border-radius: var(--radius-pill);
+      background: var(--accent-verified-soft);
+      color: var(--accent-verified-ink);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    .ba-ver-pill:hover {
+      border-color: var(--accent-signal);
+      background: var(--accent-signal-soft);
       color: var(--accent-signal-ink);
     }
 
@@ -636,6 +666,112 @@
     .ba-tok-comment { color: #9CA3AF; }
     .ba-tok-str { color: #56F2D0; }
 
+    /* Compact Version Changelog */
+    .ba-changelog {
+      margin-top: 1.25rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .ba-changelog summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem 0.85rem;
+      cursor: pointer;
+      list-style: none;
+      padding: 0.65rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .ba-changelog summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .ba-changelog__summary-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ba-changelog__summary-label::before {
+      content: "▸";
+      color: var(--accent-signal-ink);
+      font-size: 0.78rem;
+      line-height: 1;
+    }
+
+    .ba-changelog[open] .ba-changelog__summary-label::before {
+      content: "▾";
+    }
+
+    .ba-changelog__summary-meta {
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      color: var(--text-muted);
+    }
+
+    .ba-changelog__list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .ba-changelog__item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.35rem 1rem;
+      align-items: baseline;
+      padding: 0.75rem 1rem;
+    }
+
+    .ba-changelog__item + .ba-changelog__item {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .ba-changelog__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .ba-changelog__ver {
+      padding: 0.1rem 0.42rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .ba-changelog__item[data-current="true"] .ba-changelog__ver {
+      border-color: var(--accent-verified);
+      background: var(--accent-verified-soft);
+      color: var(--accent-verified-ink);
+    }
+
+    .ba-changelog__note {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
     /* Footer & Attribution */
     .ba-footer {
       display: flex;
@@ -699,13 +835,18 @@
       .ba-meter {
         display: none;
       }
+
+      .ba-changelog__item {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .ba-card,
       .ba-btn,
       .ba-choice,
-      .ba-reset {
+      .ba-reset,
+      .ba-ver-pill {
         transition: none;
       }
 
@@ -721,22 +862,32 @@
   <div id="blood-arcade" data-blood-arcade>
     <header class="ba-hero">
       <div class="ba-hero__copy">
-        <p class="ba-eyebrow">EXP // 08 · <span>BLOOD 0.0.19 PRE-ALPHA</span></p>
+        <p class="ba-eyebrow">EXP // 08 · <span>BLOOD 0.0.26 PRE-ALPHA</span></p>
         <h1>Blood Arcade</h1>
-        <p class="ba-lede">Six playable systems bugs compiled directly from Anomaly's pre-alpha Blood language into 6 KB of zero-import WebAssembly. Trigger each failure, flip the Blood guard or model fix, and read the exact source compiled into the module.</p>
+        <p class="ba-lede">Six playable systems bugs compiled directly from Anomaly's pre-alpha Blood language into 4.8 KB of zero-import WebAssembly. Trigger each failure, flip the Blood guard or model fix, and read the exact source compiled into the module.</p>
       </div>
       <dl class="ba-credit">
-        <div><dt>Runtime</dt><dd>Blood 0.0.19 WASM</dd></div>
+        <div><dt>Runtime</dt><dd>Blood 0.0.26 WASM</dd></div>
         <div><dt>Built With</dt><dd>GPT-6.3 Astra</dd></div>
         <div><dt>License</dt><dd>MIT</dd></div>
       </dl>
     </header>
 
     <div class="ba-bar">
-      <a class="ba-brand" href="#home">
-        <canvas class="ba-drop" data-ba-drop width="16" height="16" aria-hidden="true"></canvas>
-        <span>Blood Arcade</span>
-      </a>
+      <div class="ba-bar__left">
+        <a class="ba-brand" href="#home">
+          <canvas class="ba-drop" data-ba-drop width="16" height="16" aria-hidden="true"></canvas>
+          <span>Blood Arcade</span>
+        </a>
+        <button
+          type="button"
+          class="ba-ver-pill"
+          data-ba-ver-trigger
+          aria-controls="ba-changelog"
+          aria-expanded="false"
+          title="View Blood Arcade version changelog"
+        >v0.0.26</button>
+      </div>
       <div class="ba-progress">
         <div class="ba-meter" data-ba-meter aria-hidden="true"></div>
         <span data-ba-score>0 / 6 cleared</span>
@@ -746,16 +897,41 @@
 
     <div data-ba-app>
       <noscript>
-        <p class="ba-error">Blood Arcade needs JavaScript and WebAssembly enabled to execute the compiled Blood 0.0.19 module.</p>
+        <p class="ba-error">Blood Arcade needs JavaScript and WebAssembly enabled to execute the compiled Blood 0.0.26 module.</p>
       </noscript>
     </div>
 
+    <details id="ba-changelog" class="ba-changelog" data-ba-changelog>
+      <summary>
+        <span class="ba-changelog__summary-label">Arcade Changelog</span>
+        <span class="ba-changelog__summary-meta">Blood v0.0.26 · 4,833 B WASM · 2 releases</span>
+      </summary>
+      <ol class="ba-changelog__list">
+        <li class="ba-changelog__item" data-current="true">
+          <div class="ba-changelog__meta">
+            <span class="ba-changelog__ver">v0.0.26</span>
+            <span>2026-12-28</span>
+            <span>4,833 B</span>
+          </div>
+          <p class="ba-changelog__note">Recompiled all six modules with Blood 0.0.26 (0 source edits, 0 lint findings, 10/10 tests + 1,000 seeded property cases). Zero-import WASM binary shrank from 6,028 B to 4,833 B (-19.8%).</p>
+        </li>
+        <li class="ba-changelog__item">
+          <div class="ba-changelog__meta">
+            <span class="ba-changelog__ver">v0.0.19</span>
+            <span>2026-12-22</span>
+            <span>6,028 B</span>
+          </div>
+          <p class="ba-changelog__note">Initial Blood Arcade release on NOC Thoughts: six playable bug-hunting models compiled from Blood 0.0.19 to 6,028 B of zero-import WebAssembly with exact embedded .blood sources.</p>
+        </li>
+      </ol>
+    </details>
+
     <div class="ba-footer">
-      <span>Built with GPT-6.3 Astra · Blood 0.0.19 (pre-alpha) by Anomaly · MIT</span>
-      <a href="https://github.com/anomalyco/blood/tree/v0.0.19/docs/guide" target="_blank" rel="noopener">Blood 0.0.19 guide ↗</a>
+      <span>Built with GPT-6.3 Astra · Blood 0.0.26 (pre-alpha) by Anomaly · MIT</span>
+      <a href="https://github.com/anomalyco/blood/tree/v0.0.26/docs/guide" target="_blank" rel="noopener">Blood 0.0.26 guide ↗</a>
     </div>
     <p class="ba-footnote">
-      LOCAL INSTRUMENT // Runs a 6,028-byte, zero-import WebAssembly module compiled from Blood 0.0.19 entirely offline in this tab—zero network requests. Models are intentionally small and explicit; particle frame timings exclude JavaScript canvas rendering and are not a comparative benchmark. Blood is pre-alpha and syntax or APIs may change. Both the Blood Arcade code and embedded Blood runtime are MIT licensed.
+      LOCAL INSTRUMENT // Runs a 4,833-byte, zero-import WebAssembly module compiled from Blood 0.0.26 entirely offline in this tab—zero network requests. Models are intentionally small and explicit; particle frame timings exclude JavaScript canvas rendering and are not a comparative benchmark. Blood is pre-alpha and syntax or APIs may change. Both the Blood Arcade code and embedded Blood runtime are MIT licensed.
       <span id="ba-tray-status" hidden>BLOOD ARCADE // 0 OF 6 CLEARED</span>
     </p>
   </div>
