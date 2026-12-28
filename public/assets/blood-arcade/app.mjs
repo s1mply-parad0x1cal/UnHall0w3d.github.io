@@ -1,13 +1,15 @@
 /*
  * EXP // 08 — Blood Arcade (NOC Thoughts Signal Lab)
- * Built with GPT-6.3 Astra · Blood 0.0.19 (pre-alpha) by Anomaly · MIT
+ * Built with GPT-6.3 Astra · Blood 0.0.26 (pre-alpha) by Anomaly · MIT
  *
- * Runs the 6,028-byte, zero-import Blood 0.0.19 WebAssembly module alongside
+ * Runs the 4,833-byte, zero-import Blood 0.0.26 WebAssembly module alongside
  * the exact .blood source files compiled into it, adapted for Astro
  * <ClientRouter /> lifecycle cleanup and Aftertone Telemetry theming.
  */
 
-import { BLOOD_SOURCES, WASM_BASE64 } from "./bundle-data.mjs";
+import { BLOOD_SOURCES, BLOOD_VERSION, WASM_BASE64, WASM_BYTES } from "./bundle-data.mjs";
+
+const WASM_KB_LABEL = `${(WASM_BYTES / 1000).toFixed(1)} KB`;
 
 const WIN_KEY = "noc-thoughts.blood-arcade.v1";
 const PARTICLE_GRID = 512 * 288;
@@ -550,7 +552,7 @@ function mountBloodArcade(root) {
       `<p class="ba-banner__sub">${
         solved.size === GAMES.length
           ? "★ All six challenges cleared. Play again or inspect the Blood source."
-          : "Learn Blood by breaking things. Six small models compiled from Blood 0.0.19 to 6 KB of zero-import WebAssembly."
+          : `Learn Blood by breaking things. Six small models compiled from Blood ${BLOOD_VERSION} to ${WASM_KB_LABEL} of zero-import WebAssembly.`
       }</p>` +
       `</div>` +
       `<div class="ba-cards" data-ba-cards></div>`;
@@ -1051,6 +1053,27 @@ function mountBloodArcade(root) {
       { signal }
     );
 
+    const verTrigger = $("[data-ba-ver-trigger]");
+    const changelogEl = $("[data-ba-changelog]");
+    if (verTrigger && changelogEl) {
+      const syncChangelogState = () => {
+        verTrigger.setAttribute("aria-expanded", String(changelogEl.open));
+      };
+      syncChangelogState();
+      changelogEl.addEventListener("toggle", syncChangelogState, { signal });
+      verTrigger.addEventListener(
+        "click",
+        () => {
+          changelogEl.open = true;
+          syncChangelogState();
+          const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+          changelogEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+          changelogEl.querySelector("summary")?.focus({ preventScroll: true });
+        },
+        { signal }
+      );
+    }
+
     resetBtn?.addEventListener(
       "click",
       () => {
@@ -1076,7 +1099,7 @@ function mountBloodArcade(root) {
     );
   } catch (err) {
     appEl.innerHTML =
-      `<p class="ba-error">Blood Arcade could not initialize WebAssembly in this browser. Enable JavaScript and WebAssembly to run the compiled Blood 0.0.19 modules.</p>`;
+      `<p class="ba-error">Blood Arcade could not initialize WebAssembly in this browser. Enable JavaScript and WebAssembly to run the compiled Blood ${BLOOD_VERSION} modules.</p>`;
     console.error("Blood Arcade init failed:", err);
   }
 
