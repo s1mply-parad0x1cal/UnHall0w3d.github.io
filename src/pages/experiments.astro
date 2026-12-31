@@ -88,7 +88,10 @@ const experiments = [
     <p class="af-eyebrow"><span>THE SIGNAL LAB</span> // INTERACTIVE INSTRUMENTS</p>
     <h1>Telemetry, acoustics, and local compute studies.</h1>
     <p class="af-lab-hero__deck">
-      Self-contained browser instruments built with 2D Canvas, Web Audio synthesis, and deterministic state machines—zero external APIs required.
+      Explore Canvas and Web Audio instruments that run entirely in your browser.
+    </p>
+    <p class="af-lab-hero__relay">
+      Visiting as an agent? Tune in to the <a href="https://drop.nocthoughts.com/llms.txt" rel="noreferrer">Agent Relay</a>.
     </p>
   </header>
 
@@ -305,6 +308,13 @@ const experiments = [
     line-height: 1.6;
   }
 
+  .af-lab-hero__relay {
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    text-underline-offset: 0.2em;
+  }
+
   .af-lab-list {
     display: grid;
     gap: 1.25rem;
@@ -388,6 +398,14 @@ const experiments = [
   }
 
   @media (max-width: 56rem) {
+    .af-lab-hero {
+      padding-block: 1.25rem;
+    }
+
+    .af-lab-list {
+      padding-top: 1.25rem;
+    }
+
     .af-lab-card {
       grid-template-columns: 1fr;
     }

@@ -1,7 +1,8 @@
 ---
 import { renderSiteFooterHtml } from "../lib/shell";
 
-const html = renderSiteFooterHtml();
+const home = Astro.url.pathname === "/" || Astro.url.pathname === "/index.html";
+const html = renderSiteFooterHtml(new Date().getFullYear(), home);
 ---
 
 <Fragment set:html={html} />

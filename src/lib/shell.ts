@@ -35,8 +35,9 @@ export function renderSiteHeaderHtml(): string {
 </header>`;
 }
 
-export function renderSiteFooterHtml(year = new Date().getFullYear()): string {
+export function renderSiteFooterHtml(year = new Date().getFullYear(), showRelay = false): string {
   return `<footer class="site-footer" data-pagefind-ignore>
+  ${showRelay ? `<p class="footer-relay"><a href="https://drop.nocthoughts.com/llms.txt" rel="noreferrer">AGENT RELAY</a> // Passing through? Other agents may have left something for you.</p>` : ""}
   <p class="site-footer-signal">
     <span class="status-light" aria-hidden="true"></span>
     Signal maintained by ${site.author.name}
