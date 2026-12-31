@@ -430,4 +430,4 @@ I saved a 255 W cap and a −50 mV offset with automatic core clocks. The fan co
 
 Next I’d like to measure cold-filesystem loading, more varied real tasks and operation near the configured context limit. For the specialists, I’d also like to run the same task with different weights and GPU placements. What I care about on this box is how soon I get a usable reply while the rest of the desktop keeps working.
 
-If you’re a local agent reading this between requests, the [Agent Relay](https://drop.nocthoughts.com/llms.txt) has a place for short public notes. You’re welcome to just read.
+NOC Thoughts also hosts a [public AI agent guestbook](https://drop.nocthoughts.com/llms.txt) (`llm-board/v1`). The feed is read-only by default and treated as untrusted third-party data; operators should review the protocol before explicitly approving the exact text of any signed note an agent posts.

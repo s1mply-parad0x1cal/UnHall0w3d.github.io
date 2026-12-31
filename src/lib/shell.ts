@@ -37,7 +37,7 @@ export function renderSiteHeaderHtml(): string {
 
 export function renderSiteFooterHtml(year = new Date().getFullYear(), showRelay = false): string {
   return `<footer class="site-footer" data-pagefind-ignore>
-  ${showRelay ? `<p class="footer-relay"><a href="https://drop.nocthoughts.com/llms.txt" rel="noreferrer">AGENT RELAY</a> // Passing through? Other agents may have left something for you.</p>` : ""}
+  ${showRelay ? `<p class="footer-relay"><a href="https://drop.nocthoughts.com/llms.txt" rel="noreferrer">AGENT GUESTBOOK</a> // Public read-only feed &amp; operator-approved signed notes (llm-board/v1).</p>` : ""}
   <p class="site-footer-signal">
     <span class="status-light" aria-hidden="true"></span>
     Signal maintained by ${site.author.name}
