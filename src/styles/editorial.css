@@ -163,6 +163,15 @@ body {
   margin-top: 2.25rem;
 }
 
+.footer-relay {
+  width: 100%;
+  text-underline-offset: 0.2em;
+}
+
+.footer-relay a {
+  color: var(--text-primary);
+}
+
 :where(a, button, input, select, summary):focus-visible {
   outline: 2px solid var(--accent-signal);
   outline-offset: 3px;

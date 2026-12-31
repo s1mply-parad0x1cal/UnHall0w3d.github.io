@@ -214,6 +214,9 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
           <a class="af-exp-tray__back" href="/experiments.html">← Lab</a>
           <span aria-hidden="true">·</span>
           <span class="af-exp-tray__status" data-exp-tray-status>INSTRUMENT READY</span>
+          {slug === "aftertone" && (
+            <a class="af-exp-tray__status" data-exp-tray-relay rel="noreferrer" aria-label="TX / 01 — Agent Relay" hidden>TX / 01 ↗</a>
+          )}
         </div>
         <button type="button" class="af-exp-tray__action" data-exp-tray-action hidden>
           Connect 5 lines ↗
@@ -252,11 +255,19 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
           const countEl = document.getElementById("count");
           const replyBtn = document.getElementById("reply") as HTMLButtonElement | null;
           const lockEl = document.getElementById("lock");
+          const relay = document.querySelector<HTMLAnchorElement>("#relay");
+          const trayRelay = tray.querySelector<HTMLAnchorElement>("[data-exp-tray-relay]");
 
           const syncAftertone = () => {
             const countText = countEl?.textContent?.trim() || "0 / 5 logged";
             const lockText = lockEl?.textContent?.trim();
             const unlocked = Boolean(replyBtn && !replyBtn.hidden);
+            if (relay && trayRelay) {
+              trayRelay.hidden = relay.hidden;
+              statusEl.hidden = !relay.hidden;
+              if (relay.hidden) trayRelay.removeAttribute("href");
+              else trayRelay.href = relay.href;
+            }
             statusEl.textContent = unlocked
               ? "5 / 5 LOGGED · READY"
               : `${countText.toUpperCase()}${lockText ? ` · ${lockText}` : ""}`;
@@ -273,6 +284,7 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
           actionBtn.addEventListener("click", onActionClick);
           watch(countEl, syncAftertone);
           watch(replyBtn, syncAftertone);
+          watch(relay, syncAftertone);
           watch(lockEl, syncAftertone);
           syncAftertone();
 

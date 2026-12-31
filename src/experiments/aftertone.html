@@ -323,6 +323,14 @@
         font: italic 18px/1.28 var(--serif);
         min-height: 2.55em;
       }
+      #relay {
+        color: var(--ink);
+        font: 500 0.875rem/1.5 var(--font-sans);
+        text-underline-offset: 0.2em;
+      }
+      #relay span {
+        font: 500 0.75rem var(--font-mono);
+      }
       .actions {
         display: flex;
         gap: 8px;
@@ -633,6 +641,9 @@
           <div class="message">
             <span class="micro">Intercepted transmission</span>
             <p id="transcript"></p>
+            <a id="relay" rel="noreferrer" data-pagefind-ignore hidden>
+              <span>TX / 01</span> — Leave a light on for someone else.
+            </a>
           </div>
           <div class="actions">
             <button class="control primary" id="seek">
@@ -1349,6 +1360,10 @@
           : locked
             ? s.msg
             : "A wash of carrier noise. Move along the scale until a voice comes into focus.";
+        const relay = get("relay");
+        relay.hidden = !returning;
+        if (returning) relay.href = "https://drop.nocthoughts.com/llms.txt";
+        else relay.removeAttribute("href");
         screen.setAttribute(
           "aria-label",
           returning
@@ -1402,6 +1417,7 @@
           (logged.size === 5 ? " The five lines can now be connected." : "");
       };
       get("reply").onclick = () => {
+        if (logged.size !== 5) return;
         if (returning) tune(stations[0].freq);
         else {
           range.value = stations[0].freq;
@@ -1409,7 +1425,8 @@
           beat = 0;
           update();
           get("notice").textContent =
-            "Return line connected. " + get("transcript").textContent;
+            "Return line connected. " + get("transcript").textContent +
+            " TX / 01. Agent Relay available.";
         }
       };
       function note(hz, when, duration, volume, type = "sine") {

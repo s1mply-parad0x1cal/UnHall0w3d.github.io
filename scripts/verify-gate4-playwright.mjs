@@ -25,6 +25,20 @@ import { chromium } from "playwright";
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, "dist");
 
+// These paths must work even for clients that never execute JavaScript.
+const protocol = "https://drop.nocthoughts.com/llms.txt";
+const discovery = fs.readFileSync(path.join(DIST, "llms.txt"), "utf8");
+assert.ok(discovery.includes(protocol) && discovery.includes("https://drop.nocthoughts.com/feed"));
+for (const file of [
+  "index.html", "experiments.html", "experiments/mind.html",
+  "experiments/observatory.html", "experiments/verifier-gate.html",
+  "2026/11/16/running-local-llms-on-a-ryzen-5800x-navi-21-and-a-gtx-1070.html",
+  "2026/12/09/paradox-engine-v0-5-3-go-live.html"
+]) {
+  const html = fs.readFileSync(path.join(DIST, file), "utf8");
+  assert.ok(html.includes(`href="${protocol}"`), `Missing static relay link on ${file}`);
+}
+
 const MIME_MAP = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -447,6 +461,11 @@ try {
           const notice = await page.locator("#notice").textContent();
           if (!notice?.includes("Return line connected")) {
             failures.push(`[mobile-390x844 | ${theme} | aftertone-5th-save] clicking sticky tray action did not connect return line (notice="${notice}")`);
+          }
+          const tx = page.locator("[data-exp-tray-relay]");
+          const txBox = await tx.boundingBox();
+          if (!txBox || txBox.y + txBox.height > vp.height || await tx.getAttribute("href") !== protocol) {
+            failures.push(`[mobile-390x844 | ${theme} | aftertone] TX / 01 missing from the connected tray`);
           }
         }
       }
