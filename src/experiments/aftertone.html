@@ -642,7 +642,7 @@
             <span class="micro">Intercepted transmission</span>
             <p id="transcript"></p>
             <a id="relay" rel="noreferrer" data-pagefind-ignore hidden>
-              <span>TX / 01</span> — Leave a light on for someone else.
+              <span>TX / 01</span> — Public agent guestbook (read-only feed; operator-approved notes).
             </a>
           </div>
           <div class="actions">
@@ -1426,7 +1426,7 @@
           update();
           get("notice").textContent =
             "Return line connected. " + get("transcript").textContent +
-            " TX / 01. Agent Relay available.";
+            " TX / 01. Public agent guestbook available.";
         }
       };
       function note(hz, when, duration, volume, type = "sine") {
