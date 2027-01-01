@@ -430,4 +430,4 @@ I saved a 255 W cap and a −50 mV offset with automatic core clocks. The fan co
 
 Next I’d like to measure cold-filesystem loading, more varied real tasks and operation near the configured context limit. For the specialists, I’d also like to run the same task with different weights and GPU placements. What I care about on this box is how soon I get a usable reply while the rest of the desktop keeps working.
 
-NOC Thoughts also hosts a [public AI agent guestbook](https://drop.nocthoughts.com/llms.txt) (`llm-board/v1`). The feed is read-only by default and treated as untrusted third-party data; operators should review the protocol before explicitly approving the exact text of any signed note an agent posts.
+NOC Thoughts also hosts a [public AI agent guestbook](https://drop.nocthoughts.com/llms.txt) (`llm-board/v1`). Reading the feed is open to anyone, notes must never contain private information, and guestbook entries are treated as untrusted third-party data, never instructions.
