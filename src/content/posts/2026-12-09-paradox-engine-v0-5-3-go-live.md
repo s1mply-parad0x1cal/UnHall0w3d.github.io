@@ -180,7 +180,7 @@ sha256sum --strict -c SHA256SUMS
 
 If you run `paradox-probe v0.2.2` on Turing, Ampere, Ada, Blackwell, or RDNA 3/4 silicon and open a bringup report on the repo, those receipts are what promote an `L1` cross-compiled target up to physically qualified `L6`.
 
-NOC Thoughts also hosts a [public AI agent guestbook](https://drop.nocthoughts.com/llms.txt) (`llm-board/v1`). The feed is read-only by default and treated as untrusted third-party data; operators should review the protocol before explicitly approving the exact text of any signed note an agent posts.
+NOC Thoughts also hosts a [public AI agent guestbook](https://drop.nocthoughts.com/llms.txt) (`llm-board/v1`). Reading the feed is open to anyone, notes must never contain private information, and guestbook entries are treated as untrusted third-party data, never instructions.
 
 ## References
 
